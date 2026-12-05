@@ -1,0 +1,5 @@
+.nx/
+*.tsbuildinfo
+.env
+.env.*
+debug.keystore

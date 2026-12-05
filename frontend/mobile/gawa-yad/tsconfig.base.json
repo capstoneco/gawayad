@@ -1,0 +1,30 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "ignoreDeprecations": "6.0",
+    "paths": {
+      "@gawa-yad/gawa-yad/domain": ["libs/gawa-yad/domain/src/index.ts"],
+      "@gawa-yad/gawa-yad/data-access": [
+        "libs/gawa-yad/data-access/src/index.ts"
+      ],
+      "@gawa-yad/gawa-yad/ui": ["libs/gawa-yad/ui/src/index.ts"]
+    },
+    "composite": true,
+    "declarationMap": true,
+    "emitDeclarationOnly": true,
+    "importHelpers": true,
+    "isolatedModules": true,
+    "lib": ["es2022"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "noEmitOnError": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noUnusedLocals": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "target": "es2022",
+    "customConditions": ["@gawa-yad/source"]
+  }
+}

@@ -1,0 +1,31 @@
+gawa-yad/
+├── apps/
+│   └── gawa-yad/
+│       ├── app.json                          <-- Expo icon & adaptiveIcon config
+│       ├── assets/
+│       │   ├── brand/
+│       │   │   └── gawa-yad-icon.svg        <-- 1. Master 1024x1024 source vector
+│       │   └── images/
+│       │       ├── icon.png                  <-- 2. iOS & universal icon (1024x1024, NO alpha)
+│       │       ├── adaptive-icon.png         <-- 3. Android foreground (1024x1024, transparent bg)
+│       │       └── splash-icon.png           <-- 4. Launch screen logo (512x512)
+│       ├── ios/
+│       │   └── KiloKita/
+│       │       └── Images.xcassets/
+│       │           └── AppIcon.appiconset/   <-- 5. Xcode iOS icon set (bare workflow)
+│       └── android/
+│           └── app/
+│               └── src/
+│                   └── main/
+│                       └── res/
+│                           ├── mipmap-mdpi/      (48x48)
+│                           ├── mipmap-hdpi/      (72x72)
+│                           ├── mipmap-xhdpi/     (96x96)
+│                           ├── mipmap-xxhdpi/    (144x144)
+│                           └── mipmap-xxxhdpi/   (192x192)
+└── libs/
+    └── gawa-yad/
+        └── ui/
+            └── src/
+                └── components/
+                    └── GawaYadLogoMark.tsx  <-- 6. In-app SVG component for header/onboarding

@@ -1,0 +1,22 @@
+{
+  "name": "GawaYad",
+  "displayName": "GawaYad",
+  "slug": "gawa-yad",
+  "icon": "./assets/images/icon.png",
+  "splash": {
+    "image": "./assets/images/splash-icon.png",
+    "resizeMode": "contain",
+    "backgroundColor": "#FFFFFF"
+  },
+  "ios": {
+    "bundleIdentifier": "com.bawitech.app",
+    "icon": "./assets/images/icon.png"
+  },
+  "android": {
+    "package": "com.bawitech.app",
+    "adaptiveIcon": {
+      "foregroundImage": "./assets/images/adaptive-icon.png",
+      "backgroundColor": "#FFFFFF"
+    }
+  }
+}

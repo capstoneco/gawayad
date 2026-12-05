@@ -1,0 +1,38 @@
+gawa-yad/
+├── apps/
+│   └── gawa-yad/
+│       └── src/
+│           └── app/
+│               └── App.tsx
+└── libs/
+    └── gawa-yad/
+        ├── domain/
+        │   └── src/
+        │       ├── index.ts
+        │       ├── models/
+        │       │   ├── contractor.model.ts
+        │       │   └── milestone.model.ts
+        │       ├── constants/
+        │       │   └── gawa-yad-seed.constant.ts
+        │       └── utils/
+        │           └── currency.util.ts
+        ├── data-access/
+        │   └── src/
+        │       ├── index.ts
+        │       ├── storage/
+        │       │   └── project-state.repository.ts
+        │       └── hooks/
+        │           └── use-gawa-yad.hook.ts
+        └── ui/
+            └── src/
+                ├── index.ts
+                ├── theme/
+                │   └── flat-tokens.ts
+                ├── components/
+                │   ├── ContractorCard.tsx
+                │   └── MilestoneRow.tsx
+                └── screens/
+                    ├── DiscoverScreen.tsx
+                    ├── ProfileScreen.tsx
+                    ├── ProgressScreen.tsx
+                    └── ApproveScreen.tsx

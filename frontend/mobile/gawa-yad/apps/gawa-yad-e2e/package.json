@@ -1,0 +1,10 @@
+{
+  "name": "@gawa-yad/gawa-yad-e2e",
+  "version": "0.0.1",
+  "private": true,
+  "nx": {
+    "implicitDependencies": [
+      "@gawa-yad/gawa-yad"
+    ]
+  }
+}
