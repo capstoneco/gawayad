@@ -327,6 +327,7 @@ test('expands and collapses the contractor sheet by drag and accessible controls
     vx: 0,
     vy: -0.8,
     numberActiveTouches: 1,
+    _accountsForMovesUpTo: 0,
   };
   const event = {} as GestureResponderEvent;
   act(() => {

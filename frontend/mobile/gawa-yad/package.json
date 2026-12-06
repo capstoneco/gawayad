@@ -65,5 +65,10 @@
   "packageManager": "npm@11.20.0",
   "workspaces": [
     "apps/*"
-  ]
+  ],
+  "allowScripts": {
+    "@parcel/watcher@2.6.0": true,
+    "fsevents@2.3.3": true,
+    "nx@24.1.0": true
+  }
 }
