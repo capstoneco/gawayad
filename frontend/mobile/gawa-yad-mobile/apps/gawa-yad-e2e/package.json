@@ -4,7 +4,7 @@
   "private": true,
   "nx": {
     "implicitDependencies": [
-      "@gawa-yad/gawa-yad"
+      "gawa-yad-mobile"
     ]
   }
 }

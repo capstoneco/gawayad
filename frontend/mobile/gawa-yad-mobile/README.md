@@ -4,9 +4,9 @@ The `libs/gawa-yad` directory contains the requested domain, data-access, and UI
 module structure. These modules are placeholders; the app remains the Nx starter
 until its features and data requirements are defined.
 
-For mobile development, use `npx nx run @gawa-yad/gawa-yad:run-ios` or
-`npx nx run @gawa-yad/gawa-yad:run-android` after installing the platform
-prerequisites. Install iOS pods with `npx nx run @gawa-yad/gawa-yad:pod-install`.
+For mobile development, use `npx nx run gawa-yad-mobile:run-ios` or
+`npx nx run gawa-yad-mobile:run-android` after installing the platform
+prerequisites. Install iOS pods with `npx nx run gawa-yad-mobile:pod-install`.
 The iOS app target disables Xcode user-script sandboxing because CocoaPods'
 framework-copy script needs access to framework contents.
 For Android builds, install JDK 21; Gradle automatically selects it for the
