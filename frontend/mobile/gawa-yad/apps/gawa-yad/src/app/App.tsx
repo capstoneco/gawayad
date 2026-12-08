@@ -1,6 +1,11 @@
 import { GawaYadRoute, useGawaYad } from '@gawa-yad/gawa-yad/data-access';
 import {
+  ActivityScreen,
   AgreementScreen,
+  ClosureScreen,
+  FeedbackScreen,
+  HelpScreen,
+  PaymentScreen,
   ApproveScreen,
   CompareScreen,
   ConcernScreen,
@@ -71,6 +76,10 @@ export default function App({
     selectedQuotationId,
     confirmSelection,
     agreementSetup,
+    closure,
+    activity,
+    submitFeedback,
+    openActivity,
   } = useGawaYad();
   const profileQuotation = quotations.find(
     (q) => q.contractorId === selectedContractor.id,
@@ -85,9 +94,21 @@ export default function App({
   const activeTab: GawaYadRoute =
     screen === 'compare' || screen === 'quotation'
       ? 'profile'
-      : ['agreement', 'milestone', 'inspection', 'concern'].includes(screen)
+      : [
+            'agreement',
+            'milestone',
+            'inspection',
+            'concern',
+            'payment',
+            'closure',
+            'feedback',
+          ].includes(screen)
         ? 'progress'
-        : screen;
+        : screen === 'activity'
+          ? 'discover'
+          : screen === 'help'
+            ? 'profile'
+            : screen;
   const insets = useSafeAreaInsets();
   const floatingNav = Platform.OS === 'ios' && screen === 'discover';
 
@@ -114,6 +135,8 @@ export default function App({
             mapsAvailable={
               Platform.OS !== 'android' || mapsApiKeyConfigured === true
             }
+            unreadActivity={activity.filter((a) => !a.read).length}
+            onOpenActivity={() => setScreen('activity')}
             topInset={floatingNav ? insets.top : 0}
             bottomInset={floatingNav ? insets.bottom + 72 : 0}
           />
@@ -129,6 +152,7 @@ export default function App({
               profileQuotation && (() => openQuotation(profileQuotation.id))
             }
             onCompare={() => setScreen('compare')}
+            onOpenHelp={() => setScreen('help')}
           />
         )}
 
@@ -172,6 +196,7 @@ export default function App({
             milestones={projectState.milestones}
             updates={projectState.updates}
             onOpenMilestone={openMilestone}
+            onOpenClosure={() => setScreen('closure')}
           />
         )}
 
@@ -188,8 +213,52 @@ export default function App({
             onOpenInspection={() =>
               openMilestone(milestone?.id ?? '', 'inspection')
             }
+            onOpenPayment={() => openMilestone(milestone?.id ?? '', 'payment')}
             onBack={() => setScreen('progress')}
           />
+        )}
+
+        {screen === 'payment' && (
+          <PaymentScreen
+            project={project}
+            milestone={milestone}
+            inspection={inspection}
+            payment={closure.payments.find(
+              (p) => p.milestoneId === milestoneId,
+            )}
+            onBack={() => setScreen('milestone')}
+          />
+        )}
+
+        {screen === 'closure' && (
+          <ClosureScreen
+            project={project}
+            milestones={projectState.milestones}
+            closure={closure}
+            onOpenPayment={(id) => openMilestone(id, 'payment')}
+            onFeedback={() => setScreen('feedback')}
+            onBack={() => setScreen('progress')}
+          />
+        )}
+
+        {screen === 'feedback' && (
+          <FeedbackScreen
+            closure={closure}
+            onSubmit={submitFeedback}
+            onBack={() => setScreen('closure')}
+          />
+        )}
+
+        {screen === 'activity' && (
+          <ActivityScreen
+            events={activity}
+            onOpen={openActivity}
+            onBack={() => setScreen('discover')}
+          />
+        )}
+
+        {screen === 'help' && (
+          <HelpScreen onBack={() => setScreen('profile')} />
         )}
 
         {screen === 'inspection' && (

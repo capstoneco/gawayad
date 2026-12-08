@@ -22,6 +22,7 @@ import {
   MilestoneStatusBadge,
   ProgressUpdateCard,
 } from '../components/ProjectParts';
+import { SecondaryButton } from '../components/SecondaryButton';
 import { FLAT_TOKENS } from '../theme/flat-tokens';
 
 interface Props {
@@ -32,6 +33,7 @@ interface Props {
   onApprove: (id: string) => string | null;
   onRaiseConcern: (id: string) => void;
   onOpenInspection: () => void;
+  onOpenPayment: () => void;
   onBack: () => void;
 }
 
@@ -51,6 +53,7 @@ export function MilestoneScreen({
   onApprove,
   onRaiseConcern,
   onOpenInspection,
+  onOpenPayment,
   onBack,
 }: Props) {
   if (!milestone) {
@@ -94,6 +97,7 @@ export function MilestoneScreen({
         <InfoRow label="Your approval" value={approvalLabel(milestone)} />
         <InfoRow label="Payment" value={paymentLabel(milestone)} />
       </InfoCard>
+      <SecondaryButton label="View payment details" onPress={onOpenPayment} />
       <Text
         accessibilityRole="header"
         style={{

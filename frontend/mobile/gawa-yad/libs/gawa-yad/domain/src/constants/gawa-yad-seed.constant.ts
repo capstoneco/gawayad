@@ -1,4 +1,8 @@
 import { Contractor } from '../models/contractor.model';
+import type {
+  ActivityEvent,
+  ClosureState,
+} from '../models/closure-workflow.model';
 import { Quotation } from '../models/quotation.model';
 import type {
   HomeownerProject,
@@ -187,3 +191,93 @@ export const PROJECT_STATE_SEED: ProjectState = {
   ],
   concerns: [],
 };
+
+export const CLOSURE_SEED: ClosureState = {
+  closed: false,
+  finalInspection: { status: 'Pending' },
+  turnover: 'Not started',
+  punchList: [
+    {
+      id: 'p1',
+      description: 'Uneven paint on the living room wall',
+      milestoneId: 'm4',
+      status: 'In progress',
+      evidence: [photo('finish-inspect')],
+    },
+    {
+      id: 'p2',
+      description: 'Loose floor tiles',
+      milestoneId: 'm4',
+      status: 'Open',
+      evidence: [],
+    },
+    {
+      id: 'p3',
+      description: 'Gutter connection at the east corner',
+      milestoneId: 'm3',
+      status: 'Resolved',
+      evidence: [photo('gutter-fixed')],
+      resolution: 'Re-sealed and re-checked by the GawaYad inspection team.',
+    },
+  ],
+  payments: [
+    {
+      milestoneId: 'm1',
+      approvedAt: '2026-03-12T08:00:00Z',
+      releasedAt: '2026-03-14T08:00:00Z',
+      reference: 'PAY-2026-0001',
+    },
+    {
+      milestoneId: 'm2',
+      approvedAt: '2026-04-04T08:00:00Z',
+      releasedAt: '2026-04-06T08:00:00Z',
+      reference: 'PAY-2026-0002',
+    },
+  ],
+};
+
+export const ACTIVITY_SEED: ActivityEvent[] = [
+  {
+    id: 'a1',
+    kind: 'inspection',
+    title: 'Roofing inspection passed',
+    description: 'Roofing is awaiting your approval.',
+    project: 'House Construction',
+    timestamp: '2026-04-19T10:00:00Z',
+    read: false,
+    milestoneId: 'm3',
+    target: 'milestone',
+  },
+  {
+    id: 'a2',
+    kind: 'progress',
+    title: 'Finishing update submitted',
+    description: 'Deficiencies were found; rework is required.',
+    project: 'House Construction',
+    timestamp: '2026-05-12T09:00:00Z',
+    read: false,
+    milestoneId: 'm4',
+    target: 'milestone',
+  },
+  {
+    id: 'a3',
+    kind: 'payment',
+    title: 'Structure payment confirmed',
+    description: 'The payment partner confirmed PAY-2026-0002.',
+    project: 'House Construction',
+    timestamp: '2026-04-06T08:00:00Z',
+    read: true,
+    milestoneId: 'm2',
+    target: 'payment',
+  },
+  {
+    id: 'a4',
+    kind: 'selection',
+    title: 'Contractor selected',
+    description: 'Your selection and agreement were recorded.',
+    project: 'House Construction',
+    timestamp: '2026-02-20T09:00:00Z',
+    read: true,
+    target: 'progress',
+  },
+];

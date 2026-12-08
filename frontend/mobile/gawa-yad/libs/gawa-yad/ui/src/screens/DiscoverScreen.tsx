@@ -7,7 +7,7 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import { Text, TextInput, TouchableRipple } from 'react-native-paper';
+import { Button, Text, TextInput, TouchableRipple } from 'react-native-paper';
 import { AppIcon } from '../components/AppIcon';
 import { ContractorCard } from '../components/ContractorCard';
 import { ContractorMap } from '../components/ContractorMap';
@@ -24,6 +24,8 @@ interface Props {
   contractors: Contractor[];
   onSelectContractor: (contractor: Contractor) => void;
   mapsAvailable: boolean;
+  unreadActivity?: number;
+  onOpenActivity?: () => void;
   topInset: number;
   bottomInset: number;
 }
@@ -45,6 +47,8 @@ export function DiscoverScreen({
   contractors,
   onSelectContractor,
   mapsAvailable,
+  unreadActivity = 0,
+  onOpenActivity,
   topInset,
   bottomInset,
 }: Props) {
@@ -150,6 +154,17 @@ export function DiscoverScreen({
               />
             ))}
           </ScrollView>
+          {onOpenActivity && (
+            <Button
+              mode="text"
+              compact
+              onPress={onOpenActivity}
+              textColor={FLAT_TOKENS.colors.navy}
+              style={{ alignSelf: 'flex-start' }}
+            >
+              {`Activity (${unreadActivity} unread)`}
+            </Button>
+          )}
           {mapsAvailable && Platform.OS !== 'web' && (
             <Text style={styles.mapLabel}>
               Metro Manila overview · Contractor locations unavailable

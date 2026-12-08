@@ -374,6 +374,7 @@ test('HO-UX-08: workspace handles missing milestones and updates', () => {
         milestones={[]}
         updates={[]}
         onOpenMilestone={jest.fn()}
+        onOpenClosure={jest.fn()}
       />
     </PaperProvider>,
   );

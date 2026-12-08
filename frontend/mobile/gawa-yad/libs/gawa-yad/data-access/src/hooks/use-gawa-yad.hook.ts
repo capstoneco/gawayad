@@ -1,4 +1,6 @@
 import {
+  ActivityEvent,
+  FeedbackAnswers,
   Contractor,
   CONTRACTORS_SEED,
   PROJECT_SEED,
@@ -6,6 +8,7 @@ import {
   WorkflowResult,
 } from '@gawa-yad/gawa-yad/domain';
 import { useMemo, useState } from 'react';
+import { closureStateRepository } from '../storage/closure-state.repository';
 import { projectStateRepository } from '../storage/project-state.repository';
 import { shortlistRepository } from '../storage/shortlist.repository';
 
@@ -19,7 +22,12 @@ export type GawaYadRoute =
   | 'milestone'
   | 'inspection'
   | 'concern'
-  | 'approve';
+  | 'approve'
+  | 'payment'
+  | 'closure'
+  | 'feedback'
+  | 'activity'
+  | 'help';
 
 export function useGawaYad() {
   const [screen, setScreen] = useState<GawaYadRoute>('discover');
@@ -38,6 +46,12 @@ export function useGawaYad() {
     projectStateRepository.getState(),
   );
   const [milestoneId, setMilestoneId] = useState<string | null>(null);
+  const [closure, setClosure] = useState(() =>
+    closureStateRepository.getClosure(),
+  );
+  const [activity, setActivity] = useState(() =>
+    closureStateRepository.getActivity(),
+  );
 
   const filteredContractors = useMemo(
     () =>
@@ -69,7 +83,7 @@ export function useGawaYad() {
 
   const openMilestone = (
     id: string,
-    route: 'milestone' | 'inspection' | 'concern' = 'milestone',
+    route: 'milestone' | 'inspection' | 'concern' | 'payment' = 'milestone',
   ) => {
     setMilestoneId(id);
     setScreen(route);
@@ -87,7 +101,27 @@ export function useGawaYad() {
   const raiseConcern = (id: string, description: string) =>
     applyResult(projectStateRepository.raiseConcern(id, description));
 
+  const submitFeedback = (answers: Partial<FeedbackAnswers>) => {
+    const result = closureStateRepository.submitFeedback(answers);
+    if (result.ok) setClosure(closureStateRepository.getClosure());
+    return result.ok ? null : result.error;
+  };
+
+  const openActivity = (event: ActivityEvent) => {
+    setActivity(closureStateRepository.markRead(event.id));
+    if (event.target === 'closure') return setScreen('closure');
+    if (event.target === 'quotation') return setScreen('agreement');
+    if (event.target === 'progress' || !event.milestoneId) {
+      return setScreen('progress');
+    }
+    openMilestone(event.milestoneId, event.target);
+  };
+
   return {
+    closure,
+    activity,
+    submitFeedback,
+    openActivity,
     screen,
     setScreen,
     filter,

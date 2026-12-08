@@ -40,6 +40,7 @@ interface Props {
   onToggleFavorite: () => void;
   onReviewQuotation?: () => void;
   onCompare: () => void;
+  onOpenHelp?: () => void;
 }
 
 function initials(name: string) {
@@ -232,6 +233,7 @@ export function ProfileScreen({
   onToggleFavorite,
   onReviewQuotation,
   onCompare,
+  onOpenHelp,
 }: Props) {
   const [tab, setTab] = useState<ProfileTab>('Overview');
   const screened = contractor.verified === true;
@@ -378,6 +380,11 @@ export function ProfileScreen({
         >
           Compare Contractors
         </Button>
+        {onOpenHelp && (
+          <Button mode="text" onPress={onOpenHelp} textColor={colors.navy}>
+            Help and support
+          </Button>
+        )}
       </View>
     </View>
   );

@@ -18,6 +18,7 @@ import {
   ProgressUpdateCard,
   ProjectProgressIndicator,
 } from '../components/ProjectParts';
+import { SecondaryButton } from '../components/SecondaryButton';
 import { SectionHeader } from '../components/SectionHeader';
 import { StatusBadge } from '../components/StatusBadge';
 import { FLAT_TOKENS } from '../theme/flat-tokens';
@@ -27,6 +28,7 @@ interface Props {
   milestones: HomeownerMilestone[];
   updates: ProgressUpdate[];
   onOpenMilestone: (id: string) => void;
+  onOpenClosure: () => void;
 }
 
 function projectStatus(milestones: HomeownerMilestone[]) {
@@ -41,6 +43,7 @@ export function ProgressScreen({
   milestones,
   updates,
   onOpenMilestone,
+  onOpenClosure,
 }: Props) {
   const status = projectStatus(milestones);
   const waiting = milestones.filter(
@@ -98,6 +101,7 @@ export function ProgressScreen({
           ))}
         </View>
       )}
+      <SecondaryButton label="Project closure" onPress={onOpenClosure} />
       <SectionHeader title="Recent updates" />
       {updates.length === 0 ? (
         <InfoCard>
