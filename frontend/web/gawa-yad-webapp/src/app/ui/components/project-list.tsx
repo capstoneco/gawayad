@@ -1,4 +1,4 @@
-import { formatMilestoneDate } from '../../../../../../mobile/gawa-yad/libs/gawa-yad/domain/src/utils/date.util';
+import { formatMilestoneDate } from '../../../../../../mobile/gawa-yad-mobile/libs/gawa-yad/domain/src/utils/date.util';
 import styles from '../screens/contractor.module.scss';
 import type {
   ContractorProject,

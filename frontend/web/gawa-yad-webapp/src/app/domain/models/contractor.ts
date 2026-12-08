@@ -5,7 +5,7 @@ import type {
   Quote,
   ScreeningEntry,
   ScreeningStatus,
-} from '../../../../../../mobile/gawa-yad/libs/gawa-yad/domain/src/models/contractor-workflow.model';
+} from '../../../../../../mobile/gawa-yad-mobile/libs/gawa-yad/domain/src/models/contractor-workflow.model';
 
 export type {
   ContractorProfile,
@@ -25,7 +25,7 @@ export type {
   ScreeningDocument,
   ScreeningEntry,
   ScreeningStatus,
-} from '../../../../../../mobile/gawa-yad/libs/gawa-yad/domain/src/models/contractor-workflow.model';
+} from '../../../../../../mobile/gawa-yad-mobile/libs/gawa-yad/domain/src/models/contractor-workflow.model';
 
 export type DemoScenario =
   | 'Standard review'
