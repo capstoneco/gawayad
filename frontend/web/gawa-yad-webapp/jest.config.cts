@@ -10,7 +10,7 @@ module.exports = {
   collectCoverageFrom: [
     'src/app/**/*.{ts,tsx}',
     '!src/app/**/*.spec.{ts,tsx}',
-    '!src/app/models/**',
+    '!src/app/domain/models/**',
     '!src/app/nx-welcome.tsx',
   ],
   coverageThreshold: {

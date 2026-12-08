@@ -1,15 +1,15 @@
 import { lazy, useState, type FormEvent } from 'react';
-import { AccountLayout } from './components/account-layout';
-import { AccountPanel } from './components/account-panel';
-import { LazyBoundary } from './components/lazy-boundary';
-import { ContractorMockService } from './contractor/mock-service';
-import type { ContractorWorkspaceState } from './contractor/models';
-import type { AccountResult } from './models/account';
-import { mapSignupInput } from './utils/map-signup-input';
-import { validateAccount } from './utils/validate-account';
+import { AccountLayout } from './ui/components/account-layout';
+import { AccountPanel } from './ui/components/account-panel';
+import { LazyBoundary } from './ui/components/lazy-boundary';
+import { ContractorMockService } from './data-access/mock-service';
+import type { ContractorWorkspaceState } from './domain/models/contractor';
+import type { AccountResult } from './domain/models/account';
+import { mapSignupInput } from './domain/utils/map-signup-input';
+import { validateAccount } from './domain/utils/validate-account';
 
 const ContractorWorkspace = lazy(() =>
-  import('./contractor/contractor-workspace').then((module) => ({
+  import('./ui/screens/contractor-workspace').then((module) => ({
     default: module.ContractorWorkspace,
   })),
 );

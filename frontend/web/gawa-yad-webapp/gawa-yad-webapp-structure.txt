@@ -1,0 +1,53 @@
+gawa-yad-webapp/
+├── e2e/
+│   └── src/
+│       └── contractor.spec.ts
+├── public/
+└── src/
+    ├── main.tsx
+    ├── styles.scss
+    └── app/
+        ├── app.tsx
+        ├── domain/
+        │   ├── models/
+        │   │   ├── account.ts
+        │   │   └── contractor.ts
+        │   ├── constants/
+        │   │   ├── account.ts
+        │   │   └── contractor-fixtures.ts
+        │   └── utils/
+        │       ├── map-signup-input.ts
+        │       └── validate-account.ts
+        ├── data-access/
+        │   └── mock-service.ts
+        └── ui/
+            ├── components/
+            │   ├── account-fields.tsx
+            │   ├── account-layout.tsx
+            │   ├── account-panel.tsx
+            │   ├── closure-details.tsx
+            │   ├── hero.tsx
+            │   ├── icon.tsx
+            │   ├── inspection-history.tsx
+            │   ├── inspection-milestone-card.tsx
+            │   ├── lazy-boundary.tsx
+            │   ├── milestone-evidence-form.tsx
+            │   ├── opportunity-details.tsx
+            │   ├── opportunity-list.tsx
+            │   ├── profile-project-examples.tsx
+            │   ├── project-details.tsx
+            │   ├── project-list.tsx
+            │   ├── quote-form.tsx
+            │   ├── workspace-navigation.tsx
+            │   └── workspace-ui.tsx
+            └── screens/
+                ├── closure-screen.tsx
+                ├── contractor-workspace.tsx
+                ├── inspections-screen.tsx
+                ├── opportunities-screen.tsx
+                ├── overview-screen.tsx
+                ├── payments-screen.tsx
+                ├── profile-screen.tsx
+                ├── projects-screen.tsx
+                ├── quotes-screen.tsx
+                └── screening-screen.tsx

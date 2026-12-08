@@ -1,0 +1,31 @@
+<web-app>/
+├── e2e/
+│   └── src/
+│       └── <feature>.spec.ts
+├── public/
+└── src/
+    ├── main.tsx
+    ├── styles.scss
+    └── app/
+        ├── app.tsx
+        ├── domain/
+        │   ├── models/
+        │   │   └── <entity>.ts
+        │   ├── constants/
+        │   │   └── <entity>-fixtures.ts
+        │   └── utils/
+        │       └── <helper>.ts
+        ├── data-access/
+        │   └── <service>.ts
+        └── ui/
+            ├── components/
+            │   └── <component>.tsx
+            └── screens/
+                └── <feature>-screen.tsx
+
+Layer rules
+- domain       : types, constants, pure functions. No React, no I/O.
+- data-access  : API/mock services and state. Depends on domain only.
+- ui           : components (reusable) and screens (one per route/feature).
+                 Depends on domain and data-access.
+- Specs (*.spec.ts[x]) and styles (*.module.scss) sit beside their source file.
