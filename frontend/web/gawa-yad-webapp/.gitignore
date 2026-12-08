@@ -45,5 +45,5 @@ Thumbs.db
 .claude/settings.local.json
 
 vite.config.*.timestamp*
-# Nx needs the lockfile to build external dependency nodes (parent .gitignore ignores it)
-!package-lock.json
+# Lock files
+package-lock.json
