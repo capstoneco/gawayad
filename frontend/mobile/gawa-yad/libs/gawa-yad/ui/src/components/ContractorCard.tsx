@@ -1,7 +1,9 @@
 import { Contractor } from '@gawa-yad/gawa-yad/domain';
 import { StyleSheet, View } from 'react-native';
-import { Avatar, Button, Text } from 'react-native-paper';
+import { Avatar, Text } from 'react-native-paper';
 import { FLAT_TOKENS } from '../theme/flat-tokens';
+import { PrimaryButton } from './PrimaryButton';
+import { StatusBadge } from './StatusBadge';
 
 interface Props {
   contractor: Contractor;
@@ -27,25 +29,21 @@ export function ContractorCard({ contractor, onView }: Props) {
       <View style={styles.details}>
         <Text style={styles.title}>{contractor.name}</Text>
         <Text style={styles.specialty}>{contractor.specialty}</Text>
-        <View style={styles.rating}>
-          <Text style={styles.star}>★</Text>
-          <Text style={styles.ratingText}>
-            {contractor.rating} ({contractor.reviews})
-          </Text>
-        </View>
+        <StatusBadge
+          label={
+            contractor.verified === true
+              ? 'Screened by GawaYad'
+              : 'Screening not available'
+          }
+          tone={contractor.verified === true ? 'success' : 'neutral'}
+        />
       </View>
-      <Button
-        style={styles.btn}
-        contentStyle={styles.btnContent}
-        labelStyle={styles.btnText}
-        mode="contained"
-        buttonColor={FLAT_TOKENS.colors.gold}
-        textColor={FLAT_TOKENS.colors.navy}
-        onPress={() => onView(contractor)}
+      <PrimaryButton
+        compact
+        label="View"
         accessibilityLabel={`View ${contractor.name}`}
-      >
-        View
-      </Button>
+        onPress={() => onView(contractor)}
+      />
     </View>
   );
 }
@@ -65,7 +63,11 @@ const styles = StyleSheet.create({
   initials: { color: FLAT_TOKENS.colors.navy, fontSize: 16, fontWeight: '700' },
   details: { flex: 1, minWidth: 0 },
   title: { fontSize: 14, fontWeight: '700', color: FLAT_TOKENS.colors.navy },
-  specialty: { fontSize: 12, color: FLAT_TOKENS.colors.muted, marginTop: 2 },
+  specialty: {
+    fontSize: 12,
+    color: FLAT_TOKENS.colors.muted,
+    marginVertical: 2,
+  },
   rating: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
   star: { color: FLAT_TOKENS.colors.gold, fontSize: 15 },
   ratingText: {

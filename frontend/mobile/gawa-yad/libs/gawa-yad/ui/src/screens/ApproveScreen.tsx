@@ -1,87 +1,103 @@
-import { Milestone, formatPhp } from '@gawa-yad/gawa-yad/domain';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  HomeownerMilestone,
+  HomeownerProject,
+  ProjectState,
+  formatPhp,
+} from '@gawa-yad/gawa-yad/domain';
+import { useState } from 'react';
+import { ScrollView } from 'react-native';
 import { Text } from 'react-native-paper';
-import { BottomAction } from '../components/BottomAction';
-import { MilestoneRow } from '../components/MilestoneRow';
-import { ScreenHeader } from '../components/ScreenHeader';
+import { EmptyState } from '../components/FeedbackState';
+import {
+  FlowHeader,
+  InfoCard,
+  InfoRow,
+  flowStyles,
+} from '../components/FlowParts';
+import {
+  InspectionSummaryCard,
+  MilestoneActions,
+} from '../components/ProjectParts';
 import { FLAT_TOKENS } from '../theme/flat-tokens';
 
 interface Props {
-  milestones: Milestone[];
-  onReleasePayment: (milestoneId: string) => void;
+  project: HomeownerProject;
+  state: ProjectState;
+  onApprove: (id: string) => string | null;
+  onRaiseConcern: (id: string) => void;
+  onOpenInspection: (id: string) => void;
 }
 
-export function ApproveScreen({ milestones, onReleasePayment }: Props) {
-  const activeMilestone = milestones.find(
-    (m) => m.status === 'Awaiting homeowner review',
+export function ApproveScreen({
+  project,
+  state,
+  onApprove,
+  onRaiseConcern,
+  onOpenInspection,
+}: Props) {
+  const [notice, setNotice] = useState<string | null>(null);
+  const pending = state.milestones.filter(
+    (m: HomeownerMilestone) => m.stage === 'Awaiting homeowner review',
   );
 
-  const handlePress = () => {
-    if (!activeMilestone) return;
-    onReleasePayment(activeMilestone.id);
-    Alert.alert(
-      'Sample milestone updated',
-      `${activeMilestone.title} was marked paid in the sample. No payment was made.`,
+  const approve = (id: string) => {
+    const failure = onApprove(id);
+    setNotice(
+      failure ??
+        'Milestone approved. Payment is released only when the payment partner confirms it.',
     );
+    return failure;
   };
 
   return (
-    <View style={styles.container}>
-      <ScrollView
-        testID="screen-content"
-        contentContainerStyle={styles.content}
-      >
-        <ScreenHeader testID="screen-header" style={styles.banner}>
-          <Text style={styles.bannerSub}>Approve Milestone</Text>
-          <Text style={styles.bannerTitle}>
-            {activeMilestone
-              ? `${activeMilestone.title} Work`
-              : 'No milestone awaiting review'}
-          </Text>
-          <Text style={styles.bannerSub}>
-            Sample only · No payment will be made
-          </Text>
-        </ScreenHeader>
-
-        <Text style={styles.subHeading}>Milestone Status</Text>
-        {milestones.map((m) => (
-          <MilestoneRow key={m.id} milestone={m} mode="approval" />
-        ))}
-      </ScrollView>
-      <BottomAction
-        disabled={!activeMilestone}
-        onPress={handlePress}
-        label={
-          activeMilestone
-            ? `Mark sample paid (${formatPhp(activeMilestone.amount)})`
-            : 'No milestone awaiting review'
-        }
+    <ScrollView
+      testID="screen-content"
+      contentContainerStyle={flowStyles.content}
+      style={{ backgroundColor: FLAT_TOKENS.colors.background }}
+    >
+      <FlowHeader
+        eyebrow="Approve"
+        title="Awaiting your review"
+        subtitle={project.name}
       />
-    </View>
+      {notice !== null && (
+        <Text
+          style={{ color: FLAT_TOKENS.colors.success }}
+          accessibilityLiveRegion="polite"
+        >
+          {notice}
+        </Text>
+      )}
+      {pending.length === 0 ? (
+        <EmptyState
+          title="No approvals pending"
+          message="Milestones appear here once inspection passes."
+        />
+      ) : (
+        pending.map((m) => {
+          const inspection = state.inspections.find(
+            (i) => i.milestoneId === m.id,
+          );
+          return (
+            <InfoCard key={m.id} title={m.title}>
+              <InfoRow label="Project" value={project.name} />
+              <InfoRow label="Contractor" value={project.contractorName} />
+              <InfoRow label="Amount" value={formatPhp(m.amount)} />
+              <InspectionSummaryCard
+                inspection={inspection}
+                onOpen={() => onOpenInspection(m.id)}
+              />
+              <MilestoneActions
+                milestone={m}
+                inspection={inspection}
+                concerns={state.concerns}
+                onApprove={() => approve(m.id)}
+                onConcern={() => onRaiseConcern(m.id)}
+              />
+            </InfoCard>
+          );
+        })
+      )}
+    </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: FLAT_TOKENS.colors.background,
-  },
-  content: { padding: 16 },
-  banner: {
-    padding: 16,
-    marginBottom: 12,
-  },
-  bannerSub: { color: FLAT_TOKENS.colors.muted, fontSize: 12 },
-  bannerTitle: {
-    color: FLAT_TOKENS.colors.navy,
-    fontSize: 18,
-    fontWeight: '700',
-    marginTop: 2,
-  },
-  subHeading: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: FLAT_TOKENS.colors.navy,
-    marginVertical: 8,
-  },
-});

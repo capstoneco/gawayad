@@ -11,6 +11,7 @@ import { Text, TextInput, TouchableRipple } from 'react-native-paper';
 import { AppIcon } from '../components/AppIcon';
 import { ContractorCard } from '../components/ContractorCard';
 import { ContractorMap } from '../components/ContractorMap';
+import { EmptyState } from '../components/FeedbackState';
 import { FilterChip } from '../components/FilterChip';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { FLAT_TOKENS } from '../theme/flat-tokens';
@@ -113,10 +114,7 @@ export function DiscoverScreen({
         style={[styles.searchPanel, { top: topInset + 12 }]}
         pointerEvents="box-none"
       >
-        <ScreenHeader
-          testID="screen-header"
-          style={styles.transparentHeader}
-        >
+        <ScreenHeader testID="screen-header" style={styles.transparentHeader}>
           <TextInput
             mode="outlined"
             dense
@@ -200,9 +198,10 @@ export function DiscoverScreen({
           keyboardShouldPersistTaps="handled"
         >
           {contractors.length === 0 ? (
-            <Text style={styles.empty}>
-              No contractors found. Try a different search or filter.
-            </Text>
+            <EmptyState
+              title="No contractors found"
+              message="Try a different search or filter."
+            />
           ) : (
             contractors.map((item) => (
               <ContractorCard
@@ -294,10 +293,4 @@ const styles = StyleSheet.create({
     color: FLAT_TOKENS.colors.navy,
   },
   resultCount: { fontSize: 12, color: FLAT_TOKENS.colors.muted },
-  empty: {
-    color: FLAT_TOKENS.colors.muted,
-    fontSize: 14,
-    lineHeight: 20,
-    paddingVertical: 20,
-  },
 });

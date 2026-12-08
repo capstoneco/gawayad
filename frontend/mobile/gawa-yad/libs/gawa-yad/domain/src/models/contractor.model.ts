@@ -17,16 +17,18 @@ export interface ContractorReview {
 export interface Contractor {
   id: string;
   name: string;
-  rating: string;
-  reviews: number;
+  rating?: string;
+  reviews?: number;
   specialty: Exclude<ProjectSpecialty, 'All'>;
-  projects: number;
-  onTimeRate: string;
+  projects?: number;
+  onTimeRate?: string;
   verified?: boolean;
   avatarUrl?: string;
   responseRate?: string;
   experienceYears?: number;
   clientSatisfaction?: string;
   portfolio?: PortfolioProject[];
+  overview?: string;
+  sampleProjects?: string[];
   reviewDetails?: ContractorReview[];
 }

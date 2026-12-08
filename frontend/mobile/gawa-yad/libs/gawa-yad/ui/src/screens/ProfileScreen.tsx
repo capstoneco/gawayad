@@ -12,13 +12,13 @@ import {
 import {
   Avatar,
   Button,
-  Dialog,
-  Portal,
   Surface,
   Text,
   TouchableRipple,
 } from 'react-native-paper';
 import { AppIcon } from '../components/AppIcon';
+import { BulletList, InfoCard, InfoRow } from '../components/FlowParts';
+import { StatusBadge } from '../components/StatusBadge';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { FLAT_TOKENS } from '../theme/flat-tokens';
 
@@ -31,16 +31,15 @@ const colors = {
   soft: FLAT_TOKENS.colors.chipBg,
 };
 
-type ProfileTab = 'Overview' | 'Portfolio' | 'Reviews';
-const tabs: ProfileTab[] = ['Overview', 'Portfolio', 'Reviews'];
+type ProfileTab = 'Overview' | 'Portfolio' | 'Verified info';
+const tabs: ProfileTab[] = ['Overview', 'Portfolio', 'Verified info'];
 
 interface Props {
   contractor: Contractor;
-  contractors: Contractor[];
   favorite: boolean;
   onToggleFavorite: () => void;
-  onSelectContractor: (contractor: Contractor) => void;
-  onProceed: () => void;
+  onReviewQuotation?: () => void;
+  onCompare: () => void;
 }
 
 function initials(name: string) {
@@ -227,67 +226,17 @@ function PortfolioSection({
   );
 }
 
-function ReviewsSection({
-  contractor,
-  preview,
-}: {
-  contractor: Contractor;
-  preview: boolean;
-}) {
-  const reviews = contractor.reviewDetails ?? [];
-  return (
-    <View style={styles.section}>
-      <SectionTitle title="Client reviews" />
-      {reviews.length === 0 ? (
-        <Surface style={styles.emptyCard} elevation={0}>
-          <Text style={styles.emptyTitle}>Review details unavailable</Text>
-          <Text style={styles.emptyText}>
-            {contractor.rating} rating from {contractor.reviews} reviews.
-          </Text>
-        </Surface>
-      ) : (
-        (preview ? reviews.slice(0, 2) : reviews).map((review) => (
-          <Surface key={review.id} style={styles.reviewCard} elevation={0}>
-            <View style={styles.reviewHeader}>
-              <ProfileAvatar
-                name={review.author}
-                size={40}
-                uri={review.avatarUrl}
-              />
-              <View style={styles.reviewAuthor}>
-                <Text style={styles.cardName}>{review.author}</Text>
-                <Text style={styles.reviewRating}>★ {review.rating} / 5</Text>
-              </View>
-            </View>
-            <Text style={styles.reviewText}>{review.comment}</Text>
-          </Surface>
-        ))
-      )}
-    </View>
-  );
-}
-
 export function ProfileScreen({
   contractor,
-  contractors,
   favorite,
   onToggleFavorite,
-  onSelectContractor,
-  onProceed,
+  onReviewQuotation,
+  onCompare,
 }: Props) {
   const [tab, setTab] = useState<ProfileTab>('Overview');
-  const [compareOpen, setCompareOpen] = useState(false);
-  const similar = contractors.filter(
-    (item) =>
-      item.id !== contractor.id && item.specialty === contractor.specialty,
-  );
-  const alternatives = contractors.filter((item) => item.id !== contractor.id);
+  const screened = contractor.verified === true;
+  const portfolio = contractor.portfolio ?? [];
   const stats = [
-    { label: 'Projects completed', value: String(contractor.projects) },
-    {
-      label: 'Response rate',
-      value: contractor.responseRate ?? 'Not available',
-    },
     {
       label: 'Experience',
       value:
@@ -296,8 +245,8 @@ export function ProfileScreen({
           : `${contractor.experienceYears} years`,
     },
     {
-      label: 'Client satisfaction',
-      value: contractor.clientSatisfaction ?? 'Not available',
+      label: 'Sample projects',
+      value: String(contractor.sampleProjects?.length ?? 0),
     },
   ];
 
@@ -322,17 +271,13 @@ export function ProfileScreen({
             <Text style={styles.specialty}>
               {contractor.specialty} contractor
             </Text>
-            {contractor.verified === true && (
-              <Text style={styles.verified}>✓ Verified</Text>
-            )}
+            <StatusBadge
+              label={
+                screened ? 'Screened by GawaYad' : 'Screening not available'
+              }
+              tone={screened ? 'success' : 'neutral'}
+            />
           </View>
-          <Text style={styles.rating}>
-            <Text style={styles.star}>★</Text> {contractor.rating}
-            <Text style={styles.ratingDetail}>
-              {' '}
-              · {contractor.reviews} reviews
-            </Text>
-          </Text>
           {favorite && (
             <Text style={styles.favoriteHint}>Saved for this session</Text>
           )}
@@ -367,57 +312,43 @@ export function ProfileScreen({
                 ))}
               </View>
               <Text style={styles.onTime}>
-                On-time rate: {contractor.onTimeRate}
+                {contractor.overview ?? 'Business overview not available'}
               </Text>
             </View>
-            <PortfolioSection projects={contractor.portfolio ?? []} preview />
-            <ReviewsSection contractor={contractor} preview />
-            <View style={styles.section}>
-              <SectionTitle title="Similar contractors" />
-              {similar.length === 0 ? (
-                <Text style={styles.emptyText}>
-                  No similar contractors available yet.
-                </Text>
-              ) : (
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  contentContainerStyle={styles.similarRow}
-                >
-                  {similar.map((item) => (
-                    <TouchableRipple
-                      key={item.id}
-                      style={styles.similarCard}
-                      onPress={() => onSelectContractor(item)}
-                      accessibilityRole="button"
-                      accessibilityLabel={`View ${item.name}`}
-                    >
-                      <View>
-                        <ProfileAvatar
-                          name={item.name}
-                          size={40}
-                          uri={item.avatarUrl}
-                        />
-                        <Text style={styles.similarName}>{item.name}</Text>
-                        <Text style={styles.similarRating}>
-                          ★ {item.rating} · {item.reviews} reviews
-                        </Text>
-                      </View>
-                    </TouchableRipple>
-                  ))}
-                </ScrollView>
-              )}
-            </View>
+            <PortfolioSection projects={portfolio} preview />
           </>
         )}
         {tab === 'Portfolio' && (
-          <PortfolioSection
-            projects={contractor.portfolio ?? []}
-            preview={false}
-          />
+          <>
+            <PortfolioSection projects={portfolio} preview={false} />
+            <View style={styles.section}>
+              <SectionTitle title="Sample projects" />
+              <BulletList items={contractor.sampleProjects ?? []} />
+            </View>
+          </>
         )}
-        {tab === 'Reviews' && (
-          <ReviewsSection contractor={contractor} preview={false} />
+        {tab === 'Verified info' && (
+          <View style={styles.section}>
+            <SectionTitle title="Verified information" />
+            <InfoCard>
+              <InfoRow
+                label="Screening"
+                value={screened ? 'Screened by GawaYad' : 'Not available'}
+              />
+              <InfoRow label="Category" value={contractor.specialty} />
+              <InfoRow
+                label="Experience"
+                value={
+                  contractor.experienceYears === undefined
+                    ? 'Not available'
+                    : `${contractor.experienceYears} years`
+                }
+              />
+              <Text style={styles.emptyText}>
+                Screening is GawaYad's own review, not a formal accreditation.
+              </Text>
+            </InfoCard>
+          </View>
         )}
       </ScrollView>
 
@@ -425,21 +356,22 @@ export function ProfileScreen({
         <Button
           testID="bottom-action"
           mode="contained"
-          onPress={onProceed}
+          onPress={onReviewQuotation}
+          disabled={!onReviewQuotation}
           buttonColor={colors.gold}
           textColor={colors.navy}
           style={styles.hireButton}
           contentStyle={styles.hireContent}
           labelStyle={styles.hireLabel}
         >
-          Hire Contractor
+          {onReviewQuotation ? 'Review quotation' : 'Quotation not available'}
         </Button>
         <Text style={styles.footerHint}>
-          View sample project scope · No booking made
+          Selecting a contractor does not authorize work or payment
         </Text>
         <Button
           mode="text"
-          onPress={() => setCompareOpen(true)}
+          onPress={onCompare}
           textColor={colors.navy}
           contentStyle={styles.compareContent}
           labelStyle={styles.compareLabel}
@@ -447,47 +379,6 @@ export function ProfileScreen({
           Compare Contractors
         </Button>
       </View>
-      <Portal>
-        <Dialog
-          visible={compareOpen}
-          onDismiss={() => setCompareOpen(false)}
-          style={styles.dialog}
-        >
-          <Dialog.Title>Compare contractors</Dialog.Title>
-          <Dialog.ScrollArea style={styles.dialogContent}>
-            <ScrollView>
-              {[contractor, ...alternatives].map((item) => (
-                <View key={item.id} style={styles.compareRow}>
-                  <Text style={styles.cardName}>
-                    {item.name}
-                    {item.id === contractor.id ? ' · Current' : ''}
-                  </Text>
-                  <Text style={styles.emptyText}>
-                    {item.specialty} · ★ {item.rating} ({item.reviews}) ·{' '}
-                    {item.projects} projects · {item.onTimeRate} on time
-                  </Text>
-                  {item.id !== contractor.id && (
-                    <Button
-                      mode="text"
-                      textColor={colors.navy}
-                      accessibilityLabel={`View ${item.name} profile`}
-                      onPress={() => {
-                        setCompareOpen(false);
-                        onSelectContractor(item);
-                      }}
-                    >
-                      View profile
-                    </Button>
-                  )}
-                </View>
-              ))}
-            </ScrollView>
-          </Dialog.ScrollArea>
-          <Dialog.Actions>
-            <Button onPress={() => setCompareOpen(false)}>Close</Button>
-          </Dialog.Actions>
-        </Dialog>
-      </Portal>
     </View>
   );
 }

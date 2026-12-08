@@ -1,13 +1,12 @@
-import { MILESTONES_SEED, PROJECT_SEED } from '@gawa-yad/gawa-yad/domain';
+import { projectStateRepository } from '@gawa-yad/gawa-yad/data-access';
+import { PROJECT_SEED, canTransition } from '@gawa-yad/gawa-yad/domain';
 import {
-  ApproveScreen,
   FLAT_TOKENS,
   ProfileScreen,
   ProgressScreen,
 } from '@gawa-yad/gawa-yad/ui';
 import { act, fireEvent, render, within } from '@testing-library/react-native';
 import {
-  Alert,
   GestureResponderEvent,
   PanResponder,
   Platform,
@@ -17,6 +16,8 @@ import {
 import { PaperProvider } from 'react-native-paper';
 
 import App from './App';
+
+beforeEach(() => projectStateRepository.reset());
 
 jest.mock('react-native-safe-area-context', () => ({
   ...jest.requireActual('react-native-safe-area-context/jest/mock').default,
@@ -128,11 +129,18 @@ test('filters and searches contractors, including an empty result', () => {
   expect(queryByText('SolidBuild Corp.')).toBeNull();
 
   fireEvent.changeText(getByLabelText('Find contractors'), 'missing');
-  expect(
-    getByText('No contractors found. Try a different search or filter.'),
-  ).toBeTruthy();
+  expect(getByText('No contractors found')).toBeTruthy();
+  expect(getByText('Try a different search or filter.')).toBeTruthy();
   expect(getByText('0 found')).toBeTruthy();
   jest.useRealTimers();
+});
+
+test('home cards show no unsupported ratings and claim screening only when confirmed', () => {
+  const { getAllByText, queryByText } = render(<App />);
+
+  expect(queryByText(/★|\(128\)|4\.9/)).toBeNull();
+  expect(getAllByText('Screening not available')).toHaveLength(1);
+  expect(getAllByText('Screened by GawaYad')).toHaveLength(2);
 });
 
 test('opens a selected contractor and returns to discovery using the Home tab', () => {
@@ -140,7 +148,7 @@ test('opens a selected contractor and returns to discovery using the Home tab', 
 
   fireEvent.press(getByLabelText('View Prime Construction'));
   expect(getByText('Prime Construction')).toBeTruthy();
-  expect(getByText('Hire Contractor')).toBeTruthy();
+  expect(getByText('Review quotation')).toBeTruthy();
   expect(queryByText('← Back to Contractors')).toBeNull();
   fireEvent.press(getByRole('tab', { name: 'Home' }));
   expect(getByLabelText('Find contractors')).toBeTruthy();
@@ -197,7 +205,7 @@ test('navigates with iOS tabs and keeps selection in sync with screen actions', 
     ).toBe(106);
 
     fireEvent.press(tab('Profile'));
-    expect(getByText('Hire Contractor')).toBeTruthy();
+    expect(getByText('Review quotation')).toBeTruthy();
     expect(getByTestId('app-safe-area').props.edges).toEqual([
       'top',
       'left',
@@ -207,13 +215,13 @@ test('navigates with iOS tabs and keeps selection in sync with screen actions', 
     expect(tab('Home').props.accessibilityState.selected).toBe(false);
     const profileHeaderStyle = headerStyle();
 
-    fireEvent.press(getByText('Hire Contractor'));
-    expect(getByText('Project Progress')).toBeTruthy();
+    fireEvent.press(tab('Projects'));
+    expect(getByText('PROJECT WORKSPACE')).toBeTruthy();
     expect(tab('Projects').props.accessibilityState.selected).toBe(true);
     expectHeaderMatchesProfile(profileHeaderStyle);
 
     fireEvent.press(tab('Approve'));
-    expect(getByText('Approve Milestone')).toBeTruthy();
+    expect(getByText('Awaiting your review')).toBeTruthy();
     expect(tab('Approve').props.accessibilityState.selected).toBe(true);
     expectHeaderMatchesProfile(profileHeaderStyle);
 
@@ -225,47 +233,33 @@ test('navigates with iOS tabs and keeps selection in sync with screen actions', 
   }
 });
 
-test('profile tabs, session favorites, and comparison use contractor data', () => {
-  const { getByText, getByRole, getByLabelText, queryByText } = render(<App />);
+test('HO-UX-05: profile shows screening, "Not available" and no invented metrics', () => {
+  const { getByText, getByRole, getByLabelText, queryByText, getAllByText } =
+    render(<App />);
   fireEvent.press(getByRole('tab', { name: 'Profile' }));
   expect(getByText('ABC Builders')).toBeTruthy();
-  expect(queryByText('✓ Verified')).toBeNull();
+  expect(getByText('Screened by GawaYad')).toBeTruthy();
+  expect(queryByText(/★|reviews|Response rate|On-time/)).toBeNull();
   expect(getByText('No portfolio photos yet')).toBeTruthy();
   fireEvent.press(getByLabelText('Add to favorites'));
   expect(getByText('Saved for this session')).toBeTruthy();
   fireEvent.press(getByRole('tab', { name: 'Portfolio' }));
-  expect(getByText('No portfolio photos yet')).toBeTruthy();
-  fireEvent.press(getByRole('tab', { name: 'Reviews' }));
-  expect(getByText('Review details unavailable')).toBeTruthy();
-  fireEvent.press(getByText('Compare Contractors'));
-  expect(getByText('ABC Builders · Current')).toBeTruthy();
-  expect(getByText('SolidBuild Corp.')).toBeTruthy();
-  fireEvent.press(getByText('Close'));
+  expect(getByText(/Two-storey family home/)).toBeTruthy();
+  fireEvent.press(getByRole('tab', { name: 'Verified info' }));
+  expect(getByText(/not a formal accreditation/)).toBeTruthy();
+  expect(getAllByText('12 years').length).toBeGreaterThan(0);
   fireEvent.press(getByRole('tab', { name: 'Home' }));
-  fireEvent.press(getByLabelText('View Prime Construction'));
-  expect(getByLabelText('Add to favorites')).toBeTruthy();
-  fireEvent.press(getByRole('tab', { name: 'Home' }));
-  fireEvent.press(getByLabelText('View ABC Builders'));
-  expect(getByLabelText('Remove from favorites')).toBeTruthy();
-  fireEvent.press(getByLabelText('Remove from favorites'));
-  expect(queryByText('Saved for this session')).toBeNull();
-  fireEvent.press(getByText('Compare Contractors'));
-  fireEvent.press(getByLabelText('View SolidBuild Corp. profile'));
-  expect(getByText('SolidBuild Corp.')).toBeTruthy();
-  expect(
-    getByRole('tab', { name: 'Overview' }).props.accessibilityState.selected,
-  ).toBe(true);
+  fireEvent.press(getByLabelText('View SolidBuild Corp.'));
+  expect(getByText('Screening not available')).toBeTruthy();
+  expect(getByText('Quotation not available')).toBeTruthy();
+  expect(getAllByText('Not available').length).toBeGreaterThan(0);
 });
 
-test('profile renders provided portfolio, verification, and review details', () => {
+test('profile renders provided portfolio photos', () => {
   const contractor = {
     id: 'test',
     name: 'Example Contractor',
     specialty: 'Residential' as const,
-    rating: '4.5',
-    reviews: 1,
-    projects: 12,
-    onTimeRate: '90%',
     verified: true,
     portfolio: [
       {
@@ -279,124 +273,191 @@ test('profile renders provided portfolio, verification, and review details', () 
         imageUrl: 'https://example.test/b.jpg',
       },
     ],
-    reviewDetails: [
-      { id: 'r', author: 'Sam', rating: 5, comment: 'Great work.' },
-    ],
   };
-  const { getByText, getByLabelText, getByRole } = render(
+  const { getByText, getByLabelText } = render(
     <PaperProvider>
       <ProfileScreen
         contractor={contractor}
-        contractors={[contractor]}
         favorite={false}
         onToggleFavorite={jest.fn()}
-        onSelectContractor={jest.fn()}
-        onProceed={jest.fn()}
+        onCompare={jest.fn()}
       />
     </PaperProvider>,
   );
-  expect(getByText('✓ Verified')).toBeTruthy();
+  expect(getByText('Screened by GawaYad')).toBeTruthy();
   expect(getByLabelText('Featured project')).toBeTruthy();
   expect(getByLabelText('Second project')).toBeTruthy();
-  expect(getByText('Great work.')).toBeTruthy();
   fireEvent(getByLabelText('Featured project'), 'error');
   expect(getByText('Image unavailable')).toBeTruthy();
-  fireEvent.press(getByRole('tab', { name: 'Reviews' }));
-  expect(getByText('Sam')).toBeTruthy();
 });
 
-test('sample project supports milestone details and temporary scope edits', () => {
-  const onReviewApproval = jest.fn();
-  const { getByText, getByLabelText, getByRole, queryByText } = render(
-    <PaperProvider>
-      <ProgressScreen
-        project={PROJECT_SEED}
-        milestones={MILESTONES_SEED}
-        onReviewApproval={onReviewApproval}
-      />
-    </PaperProvider>,
-  );
-  expect(getByText('62%')).toBeTruthy();
+test('HO-UX-05/06/07: compare, review quotations, select and review agreement', () => {
+  const {
+    getByText,
+    getByLabelText,
+    getByRole,
+    getByTestId,
+    queryByText,
+    getAllByText,
+  } = render(<App />);
+  fireEvent.press(getByRole('tab', { name: 'Profile' }));
+  fireEvent.press(getByText('Compare Contractors'));
+  expect(getByText('Compare contractors')).toBeTruthy();
+  expect(getByText('₱2,950,000')).toBeTruthy();
+  expect(getByText('₱3,120,000')).toBeTruthy();
+  expect(queryByText('SolidBuild Corp.')).toBeNull();
+  expect(queryByText(/★/)).toBeNull();
   expect(
-    getByText(/Task durations and progress are not available/),
-  ).toBeTruthy();
-  const milestone = getByRole('button', {
-    name: 'Roofing, Awaiting homeowner review, target Apr 20',
-  });
-  fireEvent.press(milestone);
-  expect(getByText(/Target: Apr 20 · Awaiting homeowner review/)).toBeTruthy();
-  expect(milestone.props.accessibilityState.expanded).toBe(true);
-  fireEvent.press(milestone);
-  expect(queryByText(/Target: Apr 20 · Awaiting homeowner review/)).toBeNull();
+    getByRole('tab', { name: 'Profile' }).props.accessibilityState.selected,
+  ).toBe(true);
 
-  fireEvent.press(getByLabelText('Approve sample'));
-  expect(getByText(/No agreement made/)).toBeTruthy();
-  fireEvent.press(getByLabelText('Edit scope'));
-  fireEvent.changeText(getByLabelText('Work scope'), 'Build a house');
-  fireEvent.press(getByText('Save'));
-  expect(getByText('Build a house')).toBeTruthy();
-  expect(getByLabelText('Approve sample')).toBeTruthy();
-  fireEvent.press(getByLabelText('Edit scope'));
-  fireEvent.changeText(getByLabelText('Work scope'), 'Discarded');
-  fireEvent.press(getByText('Cancel'));
-  expect(getByText('Build a house')).toBeTruthy();
-  expect(queryByText('Discarded')).toBeNull();
-  fireEvent.press(getByLabelText('Continue to milestone review'));
-  expect(onReviewApproval).toHaveBeenCalledTimes(1);
+  fireEvent.press(getByLabelText('View quotation from Prime Construction'));
+  expect(getByText('QUOTATION 2 OF 2')).toBeTruthy();
+  fireEvent.press(getByLabelText('Previous quotation'));
+  expect(getByText('QUOTATION 1 OF 2')).toBeTruthy();
+  expect(getByText('ABC Builders')).toBeTruthy();
+  expect(getByText('Exclusions')).toBeTruthy();
+
+  fireEvent.press(getByTestId('bottom-action'));
+  expect(getByText(/does not authorize work or payment/)).toBeTruthy();
+  fireEvent.press(getByText('Confirm selection'));
+  expect(getByText('Contractor selected')).toBeTruthy();
+
+  fireEvent.press(getByText('Review agreement'));
+  expect(getAllByText('Awaiting setup').length).toBeGreaterThan(0);
+  expect(queryByText('Active')).toBeNull();
+  expect(getByText('1. Foundation')).toBeTruthy();
+  expect(getAllByText('₱590,000')).toHaveLength(2);
+  expect(getAllByText(/Evidence:/)).toHaveLength(5);
+  expect(
+    getByRole('tab', { name: 'Projects' }).props.accessibilityState.selected,
+  ).toBe(true);
+
+  fireEvent.press(getByText('View project'));
+  expect(getByText('PROJECT WORKSPACE')).toBeTruthy();
+  fireEvent.press(getByRole('tab', { name: 'Profile' }));
+  expect(getByText('Review quotation')).toBeTruthy();
 });
 
-test('recognizes the shared review status and removes the sample payment action after payment', () => {
-  const onReleasePayment = jest.fn();
-  const alert = jest.spyOn(Alert, 'alert').mockImplementation(jest.fn());
-  try {
-    const { getByText, getByRole, queryByText, rerender } = render(
-      <PaperProvider>
-        <ApproveScreen
-          milestones={MILESTONES_SEED}
-          onReleasePayment={onReleasePayment}
-        />
-      </PaperProvider>,
-    );
-    expect(getByText('Roofing Work')).toBeTruthy();
-    fireEvent.press(getByRole('button', { name: /Mark sample paid/ }));
-    expect(onReleasePayment).toHaveBeenCalledWith('m3');
-    expect(alert).toHaveBeenCalledWith(
-      'Sample milestone updated',
-      expect.stringContaining('No payment was made'),
-    );
-    rerender(
-      <PaperProvider>
-        <ApproveScreen
-          milestones={MILESTONES_SEED.map((milestone) =>
-            milestone.id === 'm3'
-              ? { ...milestone, status: 'Paid' }
-              : milestone,
-          )}
-          onReleasePayment={onReleasePayment}
-        />
-      </PaperProvider>,
-    );
-    expect(queryByText(/Mark sample paid/)).toBeNull();
-    expect(
-      getByRole('button', { name: 'No milestone awaiting review' }).props
-        .accessibilityState.disabled,
-    ).toBe(true);
-  } finally {
-    alert.mockRestore();
-  }
+const press = (api: ReturnType<typeof render>, name: string | RegExp) =>
+  fireEvent.press(api.getByRole('button', { name }));
+
+test('HO-UX-08: workspace shows derived progress, statuses and updates', () => {
+  const api = render(<App />);
+  fireEvent.press(api.getByRole('tab', { name: 'Projects' }));
+  expect(api.getByText('House Construction')).toBeTruthy();
+  expect(api.getByText('Active')).toBeTruthy();
+  expect(api.getByText('60%')).toBeTruthy();
+  expect(api.queryByText('62%')).toBeNull();
+  expect(api.getByText('1 awaiting your review')).toBeTruthy();
+  expect(api.getByText('Rework required')).toBeTruthy();
+  expect(api.getByText('Not started')).toBeTruthy();
+  expect(api.getByText(/Roof sheets installed/)).toBeTruthy();
+
+  press(api, /^Roofing,/);
+  expect(api.getByText('MILESTONE')).toBeTruthy();
+  expect(api.getByText('Progress updates')).toBeTruthy();
+  expect(api.getByText('Not approved')).toBeTruthy();
+  expect(api.getByText('Not paid')).toBeTruthy();
+  expect(api.getAllByText('Apr 18, 2026, 9:30 AM').length).toBeGreaterThan(0);
+  fireEvent.press(api.getByLabelText('View photo 1'));
+  fireEvent.press(api.getByLabelText('Close photo'));
+  press(api, 'Back to project');
+  expect(api.getByText('PROJECT WORKSPACE')).toBeTruthy();
 });
 
-test('sample project handles an empty milestone list', () => {
+test('HO-UX-08: workspace handles missing milestones and updates', () => {
   const { getByText } = render(
     <PaperProvider>
       <ProgressScreen
         project={PROJECT_SEED}
         milestones={[]}
-        onReviewApproval={jest.fn()}
+        updates={[]}
+        onOpenMilestone={jest.fn()}
       />
     </PaperProvider>,
   );
-  expect(getByText('No milestones available.')).toBeTruthy();
+  expect(getByText('No milestones available')).toBeTruthy();
+  expect(getByText('Progress not available')).toBeTruthy();
+  expect(getByText('No progress updates yet')).toBeTruthy();
+});
+
+test('HO-UX-09: inspection report shows deficiencies and next steps', () => {
+  const api = render(<App />);
+  fireEvent.press(api.getByRole('tab', { name: 'Projects' }));
+  press(api, /^Finishing,/);
+  expect(api.queryByRole('button', { name: 'Approve Milestone' })).toBeNull();
+  expect(api.getByText('Not available while rework required')).toBeTruthy();
+  press(api, 'View inspection report');
+  expect(api.getByText('Deficiencies found')).toBeTruthy();
+  expect(api.getByText(/Loose floor tiles/)).toBeTruthy();
+  expect(api.getByText(/Repaint the affected wall/)).toBeTruthy();
+  expect(api.getByText(/Needs correction · Tiles are level/)).toBeTruthy();
+  press(api, 'Back to milestone');
+  press(api, 'Back to project');
+  press(api, /^Roofing,/);
+  press(api, 'View inspection report');
+  expect(api.getByText('Inspection passed')).toBeTruthy();
+  expect(api.getByText('None found')).toBeTruthy();
+});
+
+test('HO-UX-10: approval needs confirmation and never marks the milestone paid', () => {
+  const api = render(<App />);
+  fireEvent.press(api.getByRole('tab', { name: 'Approve' }));
+  expect(api.getByText('Roofing')).toBeTruthy();
+  press(api, 'Approve Milestone');
+  expect(api.getByText(/may authorize payment release/)).toBeTruthy();
+  fireEvent.press(api.getByText('Cancel'));
+  expect(api.getByText('Roofing')).toBeTruthy();
+
+  press(api, 'Approve Milestone');
+  fireEvent.press(api.getByText('Confirm approval'));
+  expect(api.getByText(/Milestone approved/)).toBeTruthy();
+  expect(api.getByText('No approvals pending')).toBeTruthy();
+
+  fireEvent.press(api.getByRole('tab', { name: 'Projects' }));
+  expect(api.getByText('Approved for release')).toBeTruthy();
+  expect(api.getByText('60%')).toBeTruthy();
+});
+
+test('HO-UX-10: a concern needs a description and puts the milestone on hold', () => {
+  const api = render(<App />);
+  fireEvent.press(api.getByRole('tab', { name: 'Approve' }));
+  press(api, 'Raise a Concern');
+  press(api, 'Review concern');
+  expect(api.getByText('Describe your concern to continue')).toBeTruthy();
+
+  fireEvent.changeText(
+    api.getByLabelText('Describe your concern'),
+    'Cracks on the roof edge',
+  );
+  press(api, 'Review concern');
+  press(api, 'Submit concern');
+  expect(api.getByText('Concern submitted')).toBeTruthy();
+  expect(api.getByText(/On hold \/ dispute/)).toBeTruthy();
+
+  press(api, 'View milestone');
+  expect(api.getByText('Your concern')).toBeTruthy();
+  expect(api.queryByRole('button', { name: 'Approve Milestone' })).toBeNull();
+  fireEvent.press(api.getByRole('tab', { name: 'Approve' }));
+  expect(api.getByText('No approvals pending')).toBeTruthy();
+});
+
+test('HO-UX-10: invalid milestone transitions are rejected', () => {
+  expect(canTransition('Under inspection', 'Approved for release')).toBe(false);
+  expect(canTransition('Awaiting homeowner review', 'Paid')).toBe(false);
+  expect(
+    canTransition('Awaiting homeowner review', 'Approved for release'),
+  ).toBe(true);
+
+  for (const id of ['m1', 'm4', 'm5']) {
+    expect(projectStateRepository.approveMilestone(id).ok).toBe(false);
+  }
+  expect(projectStateRepository.raiseConcern('m3', '  ').ok).toBe(false);
+  expect(projectStateRepository.raiseConcern('m4', 'Late').ok).toBe(false);
+  expect(projectStateRepository.raiseConcern('m3', 'Cracks').ok).toBe(true);
+  expect(projectStateRepository.raiseConcern('m3', 'Again').ok).toBe(false);
+  expect(projectStateRepository.approveMilestone('m3').ok).toBe(false);
 });
 
 test('keeps the existing Android tab bar layout', () => {
@@ -470,32 +531,13 @@ test('expands and collapses the contractor sheet by drag and accessible controls
 });
 
 test('keeps primary actions outside scrolling content and preserves navigation', () => {
-  const alert = jest.spyOn(Alert, 'alert').mockImplementation(jest.fn());
-  const { getByRole, getByTestId, getByText, getByLabelText } = render(<App />);
+  const { getByRole, getByTestId, getByText } = render(<App />);
   fireEvent.press(getByRole('tab', { name: 'Profile' }));
   expect(
     within(getByTestId('screen-content')).queryByTestId('bottom-action'),
   ).toBeNull();
-  fireEvent.press(getByTestId('bottom-action'));
-  expect(getByText('Project Progress')).toBeTruthy();
-  expect(
-    within(getByTestId('screen-content')).queryByTestId('bottom-action'),
-  ).toBeNull();
-  fireEvent.press(getByLabelText('Continue to milestone review'));
-  expect(getByText('Approve Milestone')).toBeTruthy();
-  expect(
-    within(getByTestId('screen-content')).queryByTestId('bottom-action'),
-  ).toBeNull();
-  fireEvent.press(getByTestId('bottom-action'));
-  expect(alert).toHaveBeenCalledTimes(1);
-  expect(alert).toHaveBeenCalledWith(
-    'Sample milestone updated',
-    expect.stringContaining('No payment was made.'),
-  );
-  expect(getByTestId('bottom-action').props.accessibilityState.disabled).toBe(
-    true,
-  );
-  fireEvent.press(getByTestId('bottom-action'));
-  expect(alert).toHaveBeenCalledTimes(1);
-  alert.mockRestore();
+  fireEvent.press(getByRole('tab', { name: 'Projects' }));
+  expect(getByText('PROJECT WORKSPACE')).toBeTruthy();
+  fireEvent.press(getByRole('tab', { name: 'Approve' }));
+  expect(getByText('Awaiting your review')).toBeTruthy();
 });
