@@ -1,5 +1,6 @@
 import { Contractor } from '../models/contractor.model';
-import { Milestone, ProjectSummary } from '../models/milestone.model';
+import { Milestone } from '../models/contractor-workflow.model';
+import { ProjectSummary } from '../models/milestone.model';
 
 export const CONTRACTORS_SEED: Contractor[] = [
   {
@@ -42,35 +43,35 @@ export const MILESTONES_SEED: Milestone[] = [
   {
     id: 'm1',
     title: 'Foundation',
-    date: 'Mar 10',
+    dueDate: '2026-03-10',
     amount: 590000,
     status: 'Paid',
   },
   {
     id: 'm2',
     title: 'Structure',
-    date: 'Apr 02',
+    dueDate: '2026-04-02',
     amount: 1180000,
     status: 'Paid',
   },
   {
     id: 'm3',
     title: 'Roofing',
-    date: 'Apr 20',
+    dueDate: '2026-04-20',
     amount: 590000,
-    status: 'For Approval',
+    status: 'Awaiting homeowner review',
   },
   {
     id: 'm4',
     title: 'Finishing',
-    date: 'May 15',
+    dueDate: '2026-05-15',
     amount: 442500,
     status: 'Pending',
   },
   {
     id: 'm5',
     title: 'Turnover',
-    date: 'May 30',
+    dueDate: '2026-05-30',
     amount: 147500,
     status: 'Pending',
   },

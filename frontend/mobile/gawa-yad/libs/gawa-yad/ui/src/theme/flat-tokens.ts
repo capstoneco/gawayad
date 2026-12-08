@@ -9,7 +9,9 @@ export const FLAT_TOKENS = {
     chipBg: '#E2E8F0',
     mapBg: '#DCE8F5',
     success: '#16A34A',
+    successSoft: '#E8F5EC',
     warning: '#D97706',
+    goldSoft: '#FFF4D1',
     disabled: '#CBD5E1',
   },
   radius: {

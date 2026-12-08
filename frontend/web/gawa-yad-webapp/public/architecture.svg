@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1000" fill="none">
+  <!-- Original decorative house elevation, not a photograph. -->
+  <g stroke="#0B2545" stroke-width="2" stroke-linejoin="round">
+    <path d="M200 800V470l390-235 540 155v410Z" fill="#E2E8F0"/>
+    <path d="m200 470 390-235 540 155-405 110Z" fill="#F4F6F9"/>
+    <path d="M590 235v565M725 500v300M200 620h930M200 800h1030"/>
+    <path d="M250 520v220h280V390Zm520 40v180h300V470Z" fill="#FFFFFF"/>
+    <path d="M340 470v270M440 425v315M860 535v205M960 500v240M250 625h280M770 640h300"/>
+    <path d="M600 655h95v145h-95Z" fill="#CBD5E1"/>
+    <path d="m1130 510 200-70v360h-200M1160 560l140-50v230h-140Z" fill="#E2E8F0"/>
+    <path d="M1210 545v195M1260 525v215M1160 650h140"/>
+    <path d="M135 840h1220M200 870h1130M350 900h800"/>
+  </g>
+  <g stroke="#64748B" stroke-width="1">
+    <path d="M180 920h970M180 905v30M1150 905v30M140 480v320M125 480h30M125 800h30"/>
+    <path d="m1150 385 130-40M1150 375v20M1280 335v20"/>
+  </g>
+</svg>

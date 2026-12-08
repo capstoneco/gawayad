@@ -70,7 +70,11 @@ export default function App({
 
   return (
     <PaperProvider theme={theme}>
-      <StatusBar barStyle="dark-content" />
+      <StatusBar
+        barStyle="dark-content"
+        backgroundColor="transparent"
+        translucent={Platform.OS === 'android'}
+      />
       <SafeAreaView
         testID="app-safe-area"
         style={styles.container}

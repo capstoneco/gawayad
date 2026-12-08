@@ -1,15 +1,20 @@
-import React from 'react';
-import { act, fireEvent, render, within } from '@testing-library/react-native';
 import { MILESTONES_SEED, PROJECT_SEED } from '@gawa-yad/gawa-yad/domain';
-import { ProfileScreen, ProgressScreen } from '@gawa-yad/gawa-yad/ui';
-import { PaperProvider } from 'react-native-paper';
+import {
+  ApproveScreen,
+  FLAT_TOKENS,
+  ProfileScreen,
+  ProgressScreen,
+} from '@gawa-yad/gawa-yad/ui';
+import { act, fireEvent, render, within } from '@testing-library/react-native';
 import {
   Alert,
   GestureResponderEvent,
   PanResponder,
   Platform,
+  StatusBar,
   StyleSheet,
 } from 'react-native';
+import { PaperProvider } from 'react-native-paper';
 
 import App from './App';
 
@@ -35,15 +40,69 @@ jest.mock('react-native-maps', () => {
 });
 
 test('renders correctly', () => {
-  const { getByLabelText, queryByText } = render(<App />);
+  const { getByLabelText, getByTestId, queryByText } = render(<App />);
   expect(queryByText('GAWA-YAD')).toBeNull();
   expect(queryByText('Find Verified Contractors')).toBeNull();
   expect(getByLabelText('Find contractors')).toBeTruthy();
+  expect(
+    StyleSheet.flatten(getByTestId('screen-header').props.style),
+  ).toMatchObject({
+    backgroundColor: 'transparent',
+    borderWidth: 0,
+    elevation: 0,
+    shadowOpacity: 0,
+  });
 });
 
 test('loads the native renderer', () => {
   const renderer = require('react-native/Libraries/Renderer/shims/ReactNative');
   expect(renderer.default.findNodeHandle).toBeInstanceOf(Function);
+});
+
+test('uses a transparent status bar and muted Apple map style on iOS', () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  try {
+    const { getByTestId, UNSAFE_getByType } = render(<App />);
+    expect(UNSAFE_getByType(StatusBar).props.backgroundColor).toBe(
+      'transparent',
+    );
+    expect(
+      StyleSheet.flatten(getByTestId('status-bar-backdrop').props.style)
+        .backgroundColor,
+    ).toBe('transparent');
+    expect(getByTestId('native-map').props.mapType).toBe('mutedStandard');
+  } finally {
+    jest.restoreAllMocks();
+  }
+});
+
+test('uses a muted transport palette on Android maps', () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  try {
+    const { getByTestId, UNSAFE_getByType } = render(
+      <App mapsApiKeyConfigured />,
+    );
+    expect(UNSAFE_getByType(StatusBar).props.translucent).toBe(true);
+    expect(getByTestId('native-map').props.customMapStyle).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          featureType: 'poi',
+          stylers: expect.arrayContaining([
+            expect.objectContaining({ visibility: 'off' }),
+          ]),
+        }),
+        expect.objectContaining({
+          featureType: 'water',
+          elementType: 'geometry',
+          stylers: expect.arrayContaining([
+            expect.objectContaining({ color: FLAT_TOKENS.colors.mapBg }),
+          ]),
+        }),
+      ]),
+    );
+  } finally {
+    jest.restoreAllMocks();
+  }
 });
 
 test('filters and searches contractors, including an empty result', () => {
@@ -97,6 +156,23 @@ test('navigates with iOS tabs and keeps selection in sync with screen actions', 
       <App />,
     );
     const tab = (name: string) => getByRole('tab', { name });
+    const headerStyle = () =>
+      StyleSheet.flatten(getByTestId('screen-header').props.style);
+    expect(headerStyle()).toMatchObject({
+      backgroundColor: 'transparent',
+      borderWidth: 0,
+      elevation: 0,
+      shadowOpacity: 0,
+    });
+    const expectHeaderMatchesProfile = (
+      profileHeaderStyle: ReturnType<typeof headerStyle>,
+    ) =>
+      expect(headerStyle()).toMatchObject({
+        backgroundColor: profileHeaderStyle.backgroundColor,
+        borderColor: profileHeaderStyle.borderColor,
+        borderRadius: profileHeaderStyle.borderRadius,
+        borderWidth: profileHeaderStyle.borderWidth,
+      });
 
     expect(
       StyleSheet.flatten(getByTestId('main-tab-bar').props.style),
@@ -129,14 +205,17 @@ test('navigates with iOS tabs and keeps selection in sync with screen actions', 
     ]);
     expect(tab('Profile').props.accessibilityState.selected).toBe(true);
     expect(tab('Home').props.accessibilityState.selected).toBe(false);
+    const profileHeaderStyle = headerStyle();
 
     fireEvent.press(getByText('Hire Contractor'));
     expect(getByText('Project Progress')).toBeTruthy();
     expect(tab('Projects').props.accessibilityState.selected).toBe(true);
+    expectHeaderMatchesProfile(profileHeaderStyle);
 
     fireEvent.press(tab('Approve'));
     expect(getByText('Approve Milestone')).toBeTruthy();
     expect(tab('Approve').props.accessibilityState.selected).toBe(true);
+    expectHeaderMatchesProfile(profileHeaderStyle);
 
     fireEvent.press(tab('Home'));
     expect(getByLabelText('Find contractors')).toBeTruthy();
@@ -242,13 +321,13 @@ test('sample project supports milestone details and temporary scope edits', () =
     getByText(/Task durations and progress are not available/),
   ).toBeTruthy();
   const milestone = getByRole('button', {
-    name: 'Roofing, For Approval, target Apr 20',
+    name: 'Roofing, Awaiting homeowner review, target Apr 20',
   });
   fireEvent.press(milestone);
-  expect(getByText(/Target: Apr 20 · For Approval/)).toBeTruthy();
+  expect(getByText(/Target: Apr 20 · Awaiting homeowner review/)).toBeTruthy();
   expect(milestone.props.accessibilityState.expanded).toBe(true);
   fireEvent.press(milestone);
-  expect(queryByText(/Target: Apr 20 · For Approval/)).toBeNull();
+  expect(queryByText(/Target: Apr 20 · Awaiting homeowner review/)).toBeNull();
 
   fireEvent.press(getByLabelText('Approve sample'));
   expect(getByText(/No agreement made/)).toBeTruthy();
@@ -264,6 +343,47 @@ test('sample project supports milestone details and temporary scope edits', () =
   expect(queryByText('Discarded')).toBeNull();
   fireEvent.press(getByLabelText('Continue to milestone review'));
   expect(onReviewApproval).toHaveBeenCalledTimes(1);
+});
+
+test('recognizes the shared review status and removes the sample payment action after payment', () => {
+  const onReleasePayment = jest.fn();
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(jest.fn());
+  try {
+    const { getByText, getByRole, queryByText, rerender } = render(
+      <PaperProvider>
+        <ApproveScreen
+          milestones={MILESTONES_SEED}
+          onReleasePayment={onReleasePayment}
+        />
+      </PaperProvider>,
+    );
+    expect(getByText('Roofing Work')).toBeTruthy();
+    fireEvent.press(getByRole('button', { name: /Mark sample paid/ }));
+    expect(onReleasePayment).toHaveBeenCalledWith('m3');
+    expect(alert).toHaveBeenCalledWith(
+      'Sample milestone updated',
+      expect.stringContaining('No payment was made'),
+    );
+    rerender(
+      <PaperProvider>
+        <ApproveScreen
+          milestones={MILESTONES_SEED.map((milestone) =>
+            milestone.id === 'm3'
+              ? { ...milestone, status: 'Paid' }
+              : milestone,
+          )}
+          onReleasePayment={onReleasePayment}
+        />
+      </PaperProvider>,
+    );
+    expect(queryByText(/Mark sample paid/)).toBeNull();
+    expect(
+      getByRole('button', { name: 'No milestone awaiting review' }).props
+        .accessibilityState.disabled,
+    ).toBe(true);
+  } finally {
+    alert.mockRestore();
+  }
 });
 
 test('sample project handles an empty milestone list', () => {

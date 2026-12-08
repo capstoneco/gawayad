@@ -2,6 +2,7 @@ export * from './components/AppIcon';
 export * from './components/ContractorCard';
 export * from './components/GawaYadLogoMark';
 export * from './components/MilestoneRow';
+export * from './components/ScreenHeader';
 export * from './screens/ApproveScreen';
 export * from './screens/DiscoverScreen';
 export * from './screens/ProfileScreen';

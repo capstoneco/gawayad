@@ -3,6 +3,7 @@ import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
 import { BottomAction } from '../components/BottomAction';
 import { MilestoneRow } from '../components/MilestoneRow';
+import { ScreenHeader } from '../components/ScreenHeader';
 import { FLAT_TOKENS } from '../theme/flat-tokens';
 
 interface Props {
@@ -11,7 +12,9 @@ interface Props {
 }
 
 export function ApproveScreen({ milestones, onReleasePayment }: Props) {
-  const activeMilestone = milestones.find((m) => m.status === 'For Approval');
+  const activeMilestone = milestones.find(
+    (m) => m.status === 'Awaiting homeowner review',
+  );
 
   const handlePress = () => {
     if (!activeMilestone) return;
@@ -28,7 +31,7 @@ export function ApproveScreen({ milestones, onReleasePayment }: Props) {
         testID="screen-content"
         contentContainerStyle={styles.content}
       >
-        <View style={styles.banner}>
+        <ScreenHeader testID="screen-header" style={styles.banner}>
           <Text style={styles.bannerSub}>Approve Milestone</Text>
           <Text style={styles.bannerTitle}>
             {activeMilestone
@@ -38,7 +41,7 @@ export function ApproveScreen({ milestones, onReleasePayment }: Props) {
           <Text style={styles.bannerSub}>
             Sample only · No payment will be made
           </Text>
-        </View>
+        </ScreenHeader>
 
         <Text style={styles.subHeading}>Milestone Status</Text>
         {milestones.map((m) => (
@@ -65,14 +68,12 @@ const styles = StyleSheet.create({
   },
   content: { padding: 16 },
   banner: {
-    backgroundColor: FLAT_TOKENS.colors.navy,
     padding: 16,
-    borderRadius: FLAT_TOKENS.radius.lg,
     marginBottom: 12,
   },
-  bannerSub: { color: FLAT_TOKENS.colors.gold, fontSize: 12 },
+  bannerSub: { color: FLAT_TOKENS.colors.muted, fontSize: 12 },
   bannerTitle: {
-    color: FLAT_TOKENS.colors.surface,
+    color: FLAT_TOKENS.colors.navy,
     fontSize: 18,
     fontWeight: '700',
     marginTop: 2,

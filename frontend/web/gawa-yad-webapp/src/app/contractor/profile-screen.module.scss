@@ -1,0 +1,321 @@
+.profile {
+  min-width: 0;
+  color: var(--ink, #172b43);
+}
+.heading {
+  margin: 0 0 1.25rem;
+}
+.heading h1 {
+  margin: 0;
+  color: var(--navy, #0b2545);
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+.heading p {
+  margin: 0.25rem 0 0;
+  color: #526985;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--line, #dce3eb);
+  border-radius: 0.875rem;
+  background: var(--paper, #fff);
+}
+.businessIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 3rem;
+  height: 3rem;
+  border-radius: 0.75rem;
+  background: #fff5d5;
+  color: var(--navy, #0b2545);
+}
+.businessTitle {
+  min-width: 0;
+}
+.businessTitle h2 {
+  margin: 0 0 0.25rem;
+  color: var(--navy, #0b2545);
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.businessTitle p {
+  margin: 0 0 0.5rem;
+  color: #526985;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  flex-shrink: 0;
+  margin: 0 0 0 auto;
+}
+.stats > div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.25rem;
+  text-align: center;
+}
+.stats dt {
+  color: #526985;
+  font-size: 0.75rem;
+}
+.stats dd {
+  margin: 0;
+  color: var(--navy, #0b2545);
+  font-size: 1.125rem;
+  font-weight: 750;
+}
+.form {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+  min-width: 0;
+}
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.375rem;
+  padding: 0.375rem;
+  border: 1px solid var(--line, #dce3eb);
+  border-radius: 0.75rem;
+  background: var(--paper, #fff);
+}
+.tabs button {
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: #526985;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 650;
+}
+.tabs button:hover {
+  color: var(--navy, #0b2545);
+  background: #f0f4f8;
+}
+.tabs button[aria-selected='true'] {
+  border-color: #efdbad;
+  background: #fff5d5;
+  color: var(--navy, #0b2545);
+}
+.panel {
+  min-width: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--line, #dce3eb);
+  border-radius: 0.875rem;
+  background: var(--paper, #fff);
+}
+.panel[hidden] {
+  display: none;
+}
+.panel fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.panel legend {
+  width: 100%;
+  margin-bottom: 1.25rem;
+  padding: 0 0 0.875rem;
+  border-bottom: 1px solid var(--line, #dce3eb);
+  color: var(--navy, #0b2545);
+  font-size: 0.875rem;
+  font-weight: 750;
+}
+.fields {
+  display: grid;
+  align-items: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.profile input:not([type='checkbox']) {
+  min-height: 2.75rem;
+  font-size: 0.875rem;
+}
+.profile input[aria-invalid='true'] {
+  border-color: #9b1c1c;
+}
+.hint {
+  margin: 0 0 1rem;
+  color: #526985;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+.areas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.areas label {
+  display: flex;
+  min-width: 0;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.75rem;
+  border: 1px solid var(--line, #dce3eb);
+  border-radius: 0.625rem;
+  color: var(--navy, #0b2545);
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+.areas label:has(input:checked) {
+  border-color: #cda347;
+  background: #fffaeb;
+}
+.areas input {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: 0 0 auto;
+  accent-color: var(--navy, #0b2545);
+}
+.example {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--line, #dce3eb);
+  border-radius: 0.625rem;
+  background: #fbfcfe;
+}
+.example header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.example h3 {
+  margin: 0;
+  color: var(--navy, #0b2545);
+  font-size: 0.875rem;
+}
+.exampleFields {
+  display: grid;
+  align-items: start;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 1rem;
+}
+.primary,
+.secondary,
+.remove {
+  min-height: 2.75rem;
+  padding: 0.625rem 1rem;
+  border: 1px solid #b9c5d2;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: var(--navy, #0b2545);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+.primary {
+  border-color: var(--navy, #0b2545);
+  background: var(--navy, #0b2545);
+  color: #fff;
+}
+.primary:hover {
+  background: #173c66;
+}
+.secondary:hover,
+.remove:hover {
+  background: #f0f4f8;
+}
+.remove {
+  padding: 0.5rem 0.75rem;
+  color: #9b1c1c;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line, #dce3eb);
+}
+.actions > span {
+  margin-right: auto;
+  color: #526985;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+.empty {
+  color: #526985;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.error {
+  margin: 0.75rem 0 0;
+  color: #9b1c1c;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.profile :is(button, input, a):focus-visible {
+  outline: 3px solid var(--navy, #0b2545);
+  outline-offset: 3px;
+}
+.profile button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+@media (max-width: 1199px) {
+  .summary {
+    flex-wrap: wrap;
+  }
+  .stats {
+    width: 100%;
+    margin: 0.25rem 0 0;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line, #dce3eb);
+    justify-content: space-around;
+  }
+  .exampleFields {
+    grid-template-columns: 1fr;
+  }
+  .areas {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 599px) {
+  .summary,
+  .panel {
+    padding: 1rem;
+  }
+  .businessIcon {
+    flex-basis: 2.5rem;
+    height: 2.5rem;
+  }
+  .businessTitle {
+    flex: 1;
+  }
+  .tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fields {
+    grid-template-columns: 1fr;
+  }
+  .stats {
+    gap: 0.75rem;
+  }
+  .actions > span {
+    width: 100%;
+  }
+  .actions > button {
+    flex: 1;
+  }
+}

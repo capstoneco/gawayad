@@ -1,7 +1,49 @@
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
-import MapView from 'react-native-maps';
+import MapView, { type MapStyleElement } from 'react-native-maps';
 import { FLAT_TOKENS } from '../theme/flat-tokens';
+
+const RIDE_MAP_STYLE: MapStyleElement[] = [
+  {
+    elementType: 'geometry',
+    stylers: [{ color: FLAT_TOKENS.colors.background }],
+  },
+  {
+    elementType: 'labels.text.fill',
+    stylers: [{ color: FLAT_TOKENS.colors.navy }],
+  },
+  {
+    elementType: 'labels.text.stroke',
+    stylers: [{ color: FLAT_TOKENS.colors.surface }],
+  },
+  {
+    featureType: 'administrative',
+    elementType: 'geometry.stroke',
+    stylers: [{ color: FLAT_TOKENS.colors.border }],
+  },
+  { featureType: 'poi', stylers: [{ visibility: 'off' }] },
+  { featureType: 'transit', stylers: [{ visibility: 'off' }] },
+  {
+    featureType: 'road',
+    elementType: 'geometry',
+    stylers: [{ color: FLAT_TOKENS.colors.surface }],
+  },
+  {
+    featureType: 'road',
+    elementType: 'geometry.stroke',
+    stylers: [{ color: FLAT_TOKENS.colors.border }],
+  },
+  {
+    featureType: 'road.highway',
+    elementType: 'geometry',
+    stylers: [{ color: FLAT_TOKENS.colors.goldSoft }],
+  },
+  {
+    featureType: 'water',
+    elementType: 'geometry',
+    stylers: [{ color: FLAT_TOKENS.colors.mapBg }],
+  },
+];
 
 export function ContractorMap({
   mapsAvailable,
@@ -24,6 +66,8 @@ export function ContractorMap({
     <View style={styles.container}>
       <MapView
         style={StyleSheet.absoluteFill}
+        mapType={Platform.OS === 'ios' ? 'mutedStandard' : 'standard'}
+        customMapStyle={Platform.OS === 'android' ? RIDE_MAP_STYLE : undefined}
         mapPadding={{ top: 0, right: 0, bottom: bottomInset, left: 0 }}
         initialRegion={{
           latitude: 14.5995,

@@ -12,6 +12,7 @@ import { AppIcon } from '../components/AppIcon';
 import { ContractorCard } from '../components/ContractorCard';
 import { ContractorMap } from '../components/ContractorMap';
 import { FilterChip } from '../components/FilterChip';
+import { ScreenHeader } from '../components/ScreenHeader';
 import { FLAT_TOKENS } from '../theme/flat-tokens';
 
 interface Props {
@@ -112,46 +113,51 @@ export function DiscoverScreen({
         style={[styles.searchPanel, { top: topInset + 12 }]}
         pointerEvents="box-none"
       >
-        <TextInput
-          mode="outlined"
-          dense
-          style={styles.input}
-          outlineStyle={styles.inputOutline}
-          left={
-            <TextInput.Icon
-              icon={({ size, color }) => (
-                <AppIcon name="search" color={color} size={size} />
-              )}
-            />
-          }
-          placeholder="Find contractors"
-          placeholderTextColor={FLAT_TOKENS.colors.muted}
-          value={search}
-          onChangeText={onSearchChange}
-          accessibilityLabel="Find contractors"
-          returnKeyType="search"
-        />
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.chipRow}
-          keyboardShouldPersistTaps="handled"
+        <ScreenHeader
+          testID="screen-header"
+          style={styles.transparentHeader}
         >
-          {FILTERS.map(({ label, icon }) => (
-            <FilterChip
-              key={label}
-              label={label}
-              icon={icon}
-              selected={filter === label}
-              onPress={() => onFilterChange(label)}
-            />
-          ))}
-        </ScrollView>
-        {mapsAvailable && Platform.OS !== 'web' && (
-          <Text style={styles.mapLabel}>
-            Metro Manila overview · Contractor locations unavailable
-          </Text>
-        )}
+          <TextInput
+            mode="outlined"
+            dense
+            style={styles.input}
+            outlineStyle={styles.inputOutline}
+            left={
+              <TextInput.Icon
+                icon={({ size, color }) => (
+                  <AppIcon name="search" color={color} size={size} />
+                )}
+              />
+            }
+            placeholder="Find contractors"
+            placeholderTextColor={FLAT_TOKENS.colors.muted}
+            value={search}
+            onChangeText={onSearchChange}
+            accessibilityLabel="Find contractors"
+            returnKeyType="search"
+          />
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.chipRow}
+            keyboardShouldPersistTaps="handled"
+          >
+            {FILTERS.map(({ label, icon }) => (
+              <FilterChip
+                key={label}
+                label={label}
+                icon={icon}
+                selected={filter === label}
+                onPress={() => onFilterChange(label)}
+              />
+            ))}
+          </ScrollView>
+          {mapsAvailable && Platform.OS !== 'web' && (
+            <Text style={styles.mapLabel}>
+              Metro Manila overview · Contractor locations unavailable
+            </Text>
+          )}
+        </ScreenHeader>
       </View>
 
       <View
@@ -219,12 +225,18 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-    backgroundColor: 'rgba(255, 255, 255, 0.88)',
+    backgroundColor: 'transparent',
   },
   searchPanel: {
     position: 'absolute',
     left: 16,
     right: 16,
+  },
+  transparentHeader: {
+    backgroundColor: 'transparent',
+    borderWidth: 0,
+    shadowOpacity: 0,
+    elevation: 0,
   },
   input: {
     height: 48,

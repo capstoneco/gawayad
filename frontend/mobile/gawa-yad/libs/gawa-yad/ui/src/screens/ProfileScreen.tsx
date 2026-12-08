@@ -19,14 +19,16 @@ import {
   TouchableRipple,
 } from 'react-native-paper';
 import { AppIcon } from '../components/AppIcon';
+import { ScreenHeader } from '../components/ScreenHeader';
+import { FLAT_TOKENS } from '../theme/flat-tokens';
 
 const colors = {
-  navy: '#0B1F3A',
-  gold: '#F5C542',
-  background: '#F6F7F9',
-  surface: '#FFFFFF',
-  muted: '#58687D',
-  soft: '#E8EDF2',
+  navy: FLAT_TOKENS.colors.navy,
+  gold: FLAT_TOKENS.colors.gold,
+  background: FLAT_TOKENS.colors.background,
+  surface: FLAT_TOKENS.colors.surface,
+  muted: FLAT_TOKENS.colors.muted,
+  soft: FLAT_TOKENS.colors.chipBg,
 };
 
 type ProfileTab = 'Overview' | 'Portfolio' | 'Reviews';
@@ -306,7 +308,7 @@ export function ProfileScreen({
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <Surface style={styles.profileCard} elevation={0}>
+        <ScreenHeader testID="screen-header" style={styles.profileCard}>
           <View style={styles.profileTop}>
             <ProfileAvatar
               name={contractor.name}
@@ -334,7 +336,7 @@ export function ProfileScreen({
           {favorite && (
             <Text style={styles.favoriteHint}>Saved for this session</Text>
           )}
-        </Surface>
+        </ScreenHeader>
 
         <View style={styles.tabs} accessibilityRole="tablist">
           {tabs.map((item) => (
@@ -493,21 +495,13 @@ export function ProfileScreen({
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   content: { padding: 16, paddingBottom: 24 },
-  profileCard: {
-    backgroundColor: colors.surface,
-    borderRadius: 24,
-    padding: 24,
-    shadowColor: colors.navy,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-  },
+  profileCard: { padding: 16 },
   profileTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
   },
-  avatar: { backgroundColor: '#E8EEF6' },
+  avatar: { backgroundColor: colors.soft },
   avatarText: { color: colors.navy, fontWeight: '700' },
   favorite: {
     width: 48,
@@ -527,16 +521,16 @@ const styles = StyleSheet.create({
   },
   specialty: { color: colors.muted, fontSize: 14 },
   verified: {
-    color: '#166534',
+    color: FLAT_TOKENS.colors.success,
     fontWeight: '700',
     fontSize: 12,
-    backgroundColor: '#E8F5EC',
+    backgroundColor: FLAT_TOKENS.colors.successSoft,
     borderRadius: 12,
     paddingHorizontal: 8,
     paddingVertical: 4,
   },
   rating: { color: colors.navy, fontWeight: '700', fontSize: 15, marginTop: 8 },
-  star: { color: '#A76600' },
+  star: { color: FLAT_TOKENS.colors.warning },
   ratingDetail: { color: colors.muted, fontWeight: '400' },
   favoriteHint: { color: colors.muted, fontSize: 12, marginTop: 8 },
   tabs: {
@@ -595,7 +589,7 @@ const styles = StyleSheet.create({
   },
   imageCaptionText: {
     color: colors.surface,
-    backgroundColor: 'rgba(11, 31, 58, 0.8)',
+    backgroundColor: 'rgba(11, 37, 69, 0.8)',
     borderRadius: 8,
     paddingHorizontal: 8,
     paddingVertical: 4,

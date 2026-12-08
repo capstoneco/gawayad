@@ -1,6 +1,7 @@
 import {
   Milestone,
   ProjectSummary,
+  formatMilestoneDate,
   formatPhp,
 } from '@gawa-yad/gawa-yad/domain';
 import { useState } from 'react';
@@ -14,15 +15,17 @@ import {
   TextInput,
   TouchableRipple,
 } from 'react-native-paper';
+import { ScreenHeader } from '../components/ScreenHeader';
+import { FLAT_TOKENS } from '../theme/flat-tokens';
 
 const colors = {
-  navy: '#0B1F3A',
-  gold: '#F5C542',
-  background: '#F6F7F9',
-  white: '#FFFFFF',
-  muted: '#58687D',
-  soft: '#E8EDF2',
-  goldSoft: '#FFF4D1',
+  navy: FLAT_TOKENS.colors.navy,
+  gold: FLAT_TOKENS.colors.gold,
+  background: FLAT_TOKENS.colors.background,
+  white: FLAT_TOKENS.colors.surface,
+  muted: FLAT_TOKENS.colors.muted,
+  soft: FLAT_TOKENS.colors.chipBg,
+  goldSoft: FLAT_TOKENS.colors.goldSoft,
 };
 
 const stages = ['Scope', 'Cost', 'Timeline', 'Contract', 'Start'];
@@ -66,7 +69,8 @@ function MilestoneTimeline({ milestones }: { milestones: Milestone[] }) {
       </Text>
       {selectedMilestone && (
         <Text style={styles.milestoneDetail} accessibilityLiveRegion="polite">
-          {selectedMilestone.title} · Target: {selectedMilestone.date} ·{' '}
+          {selectedMilestone.title} · Target:{' '}
+          {formatMilestoneDate(selectedMilestone.dueDate)} ·{' '}
           {selectedMilestone.status} · {formatPhp(selectedMilestone.amount)}
         </Text>
       )}
@@ -76,7 +80,7 @@ function MilestoneTimeline({ milestones }: { milestones: Milestone[] }) {
             <Text style={styles.timelineLabel}>MILESTONE</Text>
             {milestones.map((milestone) => (
               <Text key={milestone.id} style={styles.dateLabel}>
-                {milestone.date}
+                {formatMilestoneDate(milestone.dueDate)}
               </Text>
             ))}
           </View>
@@ -87,7 +91,7 @@ function MilestoneTimeline({ milestones }: { milestones: Milestone[] }) {
                 <TouchableRipple
                   onPress={() => setExpandedId(expanded ? null : milestone.id)}
                   accessibilityRole="button"
-                  accessibilityLabel={`${milestone.title}, ${milestone.status}, target ${milestone.date}`}
+                  accessibilityLabel={`${milestone.title}, ${milestone.status}, target ${formatMilestoneDate(milestone.dueDate)}`}
                   accessibilityState={{ expanded }}
                 >
                   <View style={styles.timelineRow}>
@@ -105,7 +109,8 @@ function MilestoneTimeline({ milestones }: { milestones: Milestone[] }) {
                           <View
                             style={[
                               styles.marker,
-                              milestone.status === 'For Approval' &&
+                              milestone.status ===
+                                'Awaiting homeowner review' &&
                                 styles.markerReview,
                               milestone.status === 'Pending' &&
                                 styles.markerPending,
@@ -158,11 +163,13 @@ export function ProgressScreen({
         testID="screen-content"
         contentContainerStyle={styles.content}
       >
-        <Text style={styles.eyebrow}>PROJECT WORKSPACE</Text>
-        <Text style={styles.heading}>Scope & Timeline</Text>
-        <Text style={styles.subtitle}>
-          Sample project · Not linked to a contractor or booking
-        </Text>
+        <ScreenHeader testID="screen-header" style={styles.screenHeader}>
+          <Text style={styles.eyebrow}>PROJECT WORKSPACE</Text>
+          <Text style={styles.heading}>Scope & Timeline</Text>
+          <Text style={styles.subtitle}>
+            Sample project · Not linked to a contractor or booking
+          </Text>
+        </ScreenHeader>
 
         <Card>
           <View style={styles.rowBetween}>
@@ -322,6 +329,7 @@ export function ProgressScreen({
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   content: { padding: 16, paddingBottom: 24 },
+  screenHeader: { padding: 16, marginBottom: 16 },
   eyebrow: {
     color: colors.muted,
     fontSize: 11,
@@ -330,19 +338,18 @@ const styles = StyleSheet.create({
   },
   heading: {
     color: colors.navy,
-    fontSize: 26,
-    fontWeight: '800',
+    fontSize: 24,
+    fontWeight: '700',
     marginTop: 4,
   },
   subtitle: {
     color: colors.muted,
     fontSize: 13,
     marginTop: 4,
-    marginBottom: 16,
   },
   card: {
     backgroundColor: colors.white,
-    borderRadius: 20,
+    borderRadius: FLAT_TOKENS.radius.pill,
     padding: 16,
     shadowColor: colors.navy,
     shadowOffset: { width: 0, height: 3 },

@@ -3,12 +3,3 @@
 .env
 .env.*
 debug.keystore
-
-# Fabriq-managed files
-.fabriq/
-.agents/skills/
-AGENTS.md
-.github/agents/
-.github/hooks/
-.github/copilot-instructions.md
-.vscode/settings.json

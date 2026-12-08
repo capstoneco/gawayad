@@ -1,4 +1,8 @@
-import { Milestone, formatPhp } from '@gawa-yad/gawa-yad/domain';
+import {
+  Milestone,
+  formatMilestoneDate,
+  formatPhp,
+} from '@gawa-yad/gawa-yad/domain';
 import { StyleSheet, View } from 'react-native';
 import { Surface, Text } from 'react-native-paper';
 import { FLAT_TOKENS } from '../theme/flat-tokens';
@@ -12,7 +16,7 @@ export function MilestoneRow({ milestone, mode }: Props) {
   const dot =
     milestone.status === 'Paid'
       ? '🟢'
-      : milestone.status === 'For Approval'
+      : milestone.status === 'Awaiting homeowner review'
         ? '🟡'
         : '⚪';
 
@@ -22,7 +26,7 @@ export function MilestoneRow({ milestone, mode }: Props) {
         <Text style={styles.title}>{milestone.title}</Text>
         <Text style={styles.sub}>
           {mode === 'timeline'
-            ? `Target: ${milestone.date}`
+            ? `Target: ${formatMilestoneDate(milestone.dueDate)}`
             : `${milestone.status} • ${formatPhp(milestone.amount)}`}
         </Text>
       </View>
@@ -32,7 +36,8 @@ export function MilestoneRow({ milestone, mode }: Props) {
           style={[
             styles.badge,
             milestone.status === 'Paid' && styles.badgePaid,
-            milestone.status === 'For Approval' && styles.badgeReview,
+            milestone.status === 'Awaiting homeowner review' &&
+              styles.badgeReview,
           ]}
         >
           {milestone.status}
