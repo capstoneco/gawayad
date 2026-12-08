@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { formatMilestoneDate } from '../../../../../../mobile/gawa-yad-mobile/libs/gawa-yad/domain/src/utils/date.util';
+import { formatMilestoneDate } from '../../../../../../mobile/gawa-yad/libs/gawa-yad/domain/src/utils/date.util';
 import { ProjectDetails } from '../components/project-details';
 import { MilestoneEvidenceForm } from '../components/milestone-evidence-form';
 import { ProjectList, type ProjectFilter } from '../components/project-list';

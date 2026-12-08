@@ -1,4 +1,4 @@
-import type { User } from '../../../../../../mobile/gawa-yad-mobile/libs/gawa-yad/domain/src/models/user.model';
+import type { User } from '../../../../../../mobile/gawa-yad/libs/gawa-yad/domain/src/models/user.model';
 
 export type AccountMode = 'login' | 'signup';
 

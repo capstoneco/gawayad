@@ -151,7 +151,7 @@ Closure screenshots are saved to `/tmp/gawayad-closure-{desktop,mobile,tablet,10
 Payment screenshots are saved to `/tmp/gawayad-payments-{desktop,mobile,tablet,1024,empty}.png`.
 Opportunities screenshots are saved to `/tmp/gawayad-opportunities-{desktop,mobile,menu,details,empty}.png`.
 
-Run from `frontend/mobile/gawa-yad-mobile`:
+Run from `frontend/mobile/gawa-yad`:
 
 ```sh
 npx nx test gawa-yad --runInBand

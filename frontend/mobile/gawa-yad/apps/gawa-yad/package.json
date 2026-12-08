@@ -2,9 +2,6 @@
   "name": "@gawa-yad/gawa-yad",
   "version": "0.0.1",
   "private": true,
-  "nx": {
-    "name": "gawa-yad-mobile"
-  },
   "dependencies": {
     "@callstack/liquid-glass": "^0.8.2",
     "@react-native/metro-config": "*",

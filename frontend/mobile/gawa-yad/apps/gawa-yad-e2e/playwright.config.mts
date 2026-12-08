@@ -37,8 +37,8 @@ export default defineConfig({
   },
   webServer: {
     command: isCI
-      ? 'npx nx run gawa-yad-mobile:preview'
-      : 'npx nx run gawa-yad-mobile:dev',
+      ? 'npx nx run @gawa-yad/gawa-yad:preview'
+      : 'npx nx run @gawa-yad/gawa-yad:dev',
     url: webServerAddress,
     reuseExistingServer: true,
     cwd: workspaceRoot,
