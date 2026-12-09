@@ -140,11 +140,25 @@ export function WorkspaceNavigation({
         ref={menuButton}
         className={styles.menuButton}
         type="button"
+        aria-label="Menu"
         aria-expanded={menuOpen}
         aria-controls="contractor-workspace-navigation"
         onClick={() => setMenuOpen((open) => !open)}
       >
-        Menu
+        <svg
+          aria-hidden="true"
+          width="22"
+          height="22"
+          fill="none"
+          stroke="currentColor"
+          strokeLinecap="round"
+          strokeWidth="2"
+          viewBox="0 0 24 24"
+        >
+          <path
+            d={menuOpen ? 'M6 6l12 12M18 6 6 18' : 'M4 7h16M4 12h16M4 17h16'}
+          />
+        </svg>
       </button>
       <nav
         id="contractor-workspace-navigation"

@@ -2075,10 +2075,11 @@
 
   .menuButton {
     display: inline-flex;
-    min-height: 42px;
+    width: 44px;
+    height: 44px;
     align-items: center;
-    justify-content: flex-start;
-    padding: 7px 10px;
+    justify-content: center;
+    padding: 0;
     border: 1px solid var(--line);
     border-radius: 7px;
     background: #fff;
