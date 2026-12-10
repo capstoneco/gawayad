@@ -10,14 +10,19 @@ async function checkLayout(page: Page, checkAccountComposition = false) {
     ),
   ).toBe(true);
   const logo = page.getByRole('img', { name: 'GawaYad logo' });
-  await expect(logo).toBeVisible();
-  await expect
-    .poll(() =>
-      logo.evaluate(
-        (image: HTMLImageElement) => image.complete && image.naturalWidth > 0,
-      ),
-    )
-    .toBe(true);
+  // The compact mobile workspace header keeps the logo inside the drawer.
+  if (
+    !(await page.getByRole('button', { name: 'Menu', exact: true }).isVisible())
+  ) {
+    await expect(logo).toBeVisible();
+    await expect
+      .poll(() =>
+        logo.evaluate(
+          (image: HTMLImageElement) => image.complete && image.naturalWidth > 0,
+        ),
+      )
+      .toBe(true);
+  }
   for (const input of await page.locator('input').all()) {
     await expect(input).toBeVisible();
     const box = await input.evaluate((element) => {
@@ -77,6 +82,8 @@ async function checkContractorSignup(page: Page) {
     }),
   ).toBeVisible();
   await expect(page.getByText('Draft').first()).toBeVisible();
+  const menu = page.getByRole('button', { name: 'Menu', exact: true });
+  if (await menu.isVisible()) await menu.click();
   await page.getByRole('button', { name: 'Exit demo' }).click();
   await expect(
     page.getByRole('heading', { level: 2, name: 'Log in' }),

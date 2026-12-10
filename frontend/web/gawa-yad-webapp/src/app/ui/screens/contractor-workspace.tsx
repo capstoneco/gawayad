@@ -1,4 +1,4 @@
-import { lazy, useEffect, useState } from 'react';
+import { lazy, useEffect, useRef, useState } from 'react';
 import { LazyBoundary } from '../components/lazy-boundary';
 import styles from './contractor.module.scss';
 import { ContractorMockService } from '../../data-access/mock-service';
@@ -14,7 +14,10 @@ import { OpportunitiesScreen } from './opportunities-screen';
 import { ProjectsScreen } from './projects-screen';
 import { OverviewScreen } from './overview-screen';
 import { QuotesScreen } from './quotes-screen';
-import { WorkspaceNavigation } from '../components/workspace-navigation';
+import {
+  BottomNavigation,
+  WorkspaceNavigation,
+} from '../components/workspace-navigation';
 const ScreeningScreen = lazy(() =>
   import('./screening-screen').then((module) => ({
     default: module.ScreeningScreen,
@@ -56,6 +59,34 @@ const SCENARIOS: DemoScenario[] = [
   'Service unavailable',
 ];
 
+const ICON_PROPS = {
+  'aria-hidden': true,
+  className: styles.navIcon,
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+  strokeWidth: 1.8,
+  viewBox: '0 0 24 24',
+} as const;
+
+const MOBILE_QUERY = '(max-width: 599px)';
+
+function useIsMobile() {
+  const supported = typeof window.matchMedia === 'function';
+  const [mobile, setMobile] = useState(
+    () => supported && window.matchMedia(MOBILE_QUERY).matches,
+  );
+  useEffect(() => {
+    if (!supported) return;
+    const query = window.matchMedia(MOBILE_QUERY);
+    const update = () => setMobile(query.matches);
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, [supported]);
+  return mobile;
+}
+
 export function ContractorWorkspace({
   service,
   initialState,
@@ -79,6 +110,31 @@ export function ContractorWorkspace({
     initialState.projects[0]?.id ?? '',
   );
   const [selectedMilestoneId, setSelectedMilestoneId] = useState('');
+  const mobile = useIsMobile();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const drawerWasOpen = useRef(false);
+  useEffect(() => {
+    if (!mobile) setDrawerOpen(false);
+  }, [mobile]);
+  useEffect(() => {
+    if (drawerOpen) closeButton.current?.focus();
+    else if (drawerWasOpen.current) menuButton.current?.focus();
+    drawerWasOpen.current = drawerOpen;
+    if (!drawerOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape') setDrawerOpen(false);
+    }
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [drawerOpen]);
   useEffect(() => {
     service
       .getSnapshot()
@@ -115,6 +171,7 @@ export function ContractorWorkspace({
   }
 
   function navigate(next: ContractorSection) {
+    setDrawerOpen(false);
     setSection(next);
     setError('');
     setFeedback('');
@@ -322,33 +379,87 @@ export function ContractorWorkspace({
     .map((word) => word[0].toUpperCase())
     .join('');
   return (
-    <div className={styles.workspace}>
-      <aside className={styles.sidebar}>
-        <a
-          className={styles.brand}
-          href="#"
-          onClick={(event) => {
-            event.preventDefault();
-            navigate('Overview');
-          }}
-        >
-          <img
-            src="/gawa-yad-logo.jpeg"
-            alt="GawaYad logo"
-            width="32"
-            height="32"
-          />
-          <span>GawaYad</span>
-        </a>
-        <WorkspaceNavigation section={section} onNavigate={navigate} />
+    <div className={styles.workspace} data-collapsed={collapsed}>
+      <aside className={styles.sidebar} data-open={drawerOpen}>
+        <div className={styles.sidebarHead}>
+          <a
+            className={styles.brand}
+            href="#"
+            onClick={(event) => {
+              event.preventDefault();
+              navigate('Overview');
+            }}
+          >
+            <img
+              src="/gawa-yad-logo.jpeg"
+              alt="GawaYad logo"
+              width="32"
+              height="32"
+            />
+            <span>GawaYad</span>
+          </a>
+          <button
+            ref={closeButton}
+            type="button"
+            className={styles.drawerClose}
+            aria-label="Close menu"
+            onClick={() => setDrawerOpen(false)}
+          >
+            <svg {...ICON_PROPS}>
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </div>
+        <WorkspaceNavigation
+          section={section}
+          mobile={mobile}
+          onNavigate={navigate}
+        />
         <div className={styles.sidebarBottom}>
           <p>Demo workspace · Mock records</p>
+          <button
+            type="button"
+            className={`${styles.textButton} ${styles.collapseButton}`}
+            aria-expanded={!collapsed}
+            aria-controls="contractor-workspace-navigation"
+            onClick={() => setCollapsed((value) => !value)}
+          >
+            <svg {...ICON_PROPS}>
+              <path d="m14 7-5 5 5 5" />
+            </svg>
+            <span>
+              {collapsed ? 'Expand navigation' : 'Collapse navigation'}
+            </span>
+          </button>
           <button type="button" className={styles.textButton} onClick={onExit}>
-            Exit demo
+            <svg {...ICON_PROPS}>
+              <path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9" />
+            </svg>
+            <span>Exit demo</span>
           </button>
         </div>
       </aside>
-      <header className={styles.topbar}>
+      {drawerOpen && (
+        <div
+          className={styles.navBackdrop}
+          aria-hidden="true"
+          onClick={() => setDrawerOpen(false)}
+        />
+      )}
+      <header className={styles.topbar} inert={drawerOpen}>
+        <button
+          ref={menuButton}
+          type="button"
+          className={styles.menuButton}
+          aria-label="Menu"
+          aria-expanded={drawerOpen}
+          aria-controls="contractor-workspace-navigation"
+          onClick={() => setDrawerOpen(true)}
+        >
+          <svg {...ICON_PROPS}>
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
         <div className={styles.pageIntro}>
           <strong>{section}</strong>
         </div>
@@ -362,13 +473,13 @@ export function ContractorWorkspace({
           </span>
         </div>
       </header>
-      <div className={styles.demoBanner} role="note">
+      <div className={styles.demoBanner} role="note" inert={drawerOpen}>
         <strong>Demo data only.</strong> Statuses are mock, not contractor
         approval or payment actions. Changes reset on reload; files are not
         uploaded and no payments are processed.
       </div>
       {showPreviewTools && (
-        <details className={styles.scenarioTools}>
+        <details className={styles.scenarioTools} inert={drawerOpen}>
           <summary>Developer preview · External fixture states only</summary>
           <div className={styles.scenarioBar}>
             <label htmlFor="demo-scenario">Mock external-state scenario</label>
@@ -397,7 +508,7 @@ export function ContractorWorkspace({
           {scenarioNotice}
         </p>
       )}
-      <div className={styles.workspaceLayout}>
+      <div className={styles.workspaceLayout} inert={drawerOpen}>
         <main className={styles.main}>
           {busy && (
             <p className={styles.success} role="status" aria-live="polite">
@@ -407,10 +518,17 @@ export function ContractorWorkspace({
           {content()}
         </main>
       </div>
-      <footer className={styles.footer}>
+      <footer className={styles.footer} inert={drawerOpen}>
         GawaYad contractor preview · All status and payment records are mock
         fixtures.
       </footer>
+      {mobile && (
+        <BottomNavigation
+          section={section}
+          inert={drawerOpen}
+          onNavigate={navigate}
+        />
+      )}
     </div>
   );
 }

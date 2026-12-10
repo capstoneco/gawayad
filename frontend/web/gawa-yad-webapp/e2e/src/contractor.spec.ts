@@ -93,21 +93,19 @@ async function captureWorkspaceScreenshot(
 }
 
 async function openSection(page: Page, section: string, title: RegExp) {
-  const menu = page.getByRole('button', { name: 'Menu' });
-  if (await menu.isVisible()) {
-    if ((await menu.getAttribute('aria-expanded')) === 'false')
-      await menu.click();
+  const mobile = (page.viewportSize()?.width ?? 1280) < 600;
+  const primary = ['Overview', 'Projects', 'Opportunities', 'Payments'];
+  if (mobile && !primary.includes(section)) {
+    await page.getByRole('button', { name: 'Menu' }).click();
   }
   const navigationButton = page
     .getByRole('navigation', {
-      name: 'Contractor workspace',
-      includeHidden: true,
+      name:
+        mobile && primary.includes(section)
+          ? 'Primary'
+          : 'Contractor workspace',
     })
-    .getByRole('button', {
-      name: section,
-      exact: true,
-      includeHidden: true,
-    });
+    .getByRole('button', { name: section, exact: true });
   await navigationButton.click();
   await expect(
     page.getByRole('heading', { level: 1, name: title }),
@@ -116,15 +114,20 @@ async function openSection(page: Page, section: string, title: RegExp) {
     page.getByRole('banner').getByText(section, { exact: true }),
   ).toBeVisible();
   await expect(page.getByRole('note')).toContainText('Demo data only');
-  await expect(navigationButton).toHaveAttribute('aria-current', 'page');
+  await expect(
+    page
+      .getByRole('navigation', { includeHidden: true })
+      .getByRole('button', { name: section, exact: true, includeHidden: true })
+      .and(page.locator('[aria-current="page"]')),
+  ).toHaveCount(1);
 }
 
 async function checkPaymentNavigation(page: Page, width: number) {
   await checkWorkspaceLayout(page);
-  if (width >= 768) {
+  if (width >= 600) {
     const sidebar = await page.getByRole('complementary').boundingBox();
     expect(sidebar).not.toBeNull();
-    expect(sidebar?.width).toBe(232);
+    expect(sidebar?.width).toBe(width >= 1200 ? 232 : 72);
   }
   await expect(
     page
@@ -787,7 +790,7 @@ test('mobile keyboard navigation keeps each focused destination fully visible', 
     name: 'Contractor workspace',
     includeHidden: true,
   });
-  const menu = page.getByRole('button', { name: 'Menu' });
+  const menu = page.getByRole('button', { name: 'Menu', exact: true });
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
   await expect(navigation).toBeHidden();
   await menu.focus();
@@ -796,15 +799,11 @@ test('mobile keyboard navigation keeps each focused destination fully visible', 
   await expect(navigation).toBeVisible();
   await captureOpportunityScreenshot(page, 320, browserName, 'menu');
   await navigation
-    .getByRole('button', { name: 'Overview', exact: true })
+    .getByRole('button', { name: 'Quotations', exact: true })
     .focus();
   for (const section of [
-    'Overview',
-    'Projects',
-    'Opportunities',
     'Quotations',
     'Inspections',
-    'Payments',
     'Closure',
     'Profile',
     'Screening',
@@ -834,20 +833,8 @@ test('mobile keyboard navigation keeps each focused destination fully visible', 
   await page.keyboard.press('Escape');
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
   await expect(menu).toBeFocused();
-  const opportunities = navigation.getByRole('button', {
-    name: 'Opportunities',
-    exact: true,
-    includeHidden: true,
-  });
   await openSection(page, 'Opportunities', /^My opportunities$/i);
-  await expect(opportunities).toHaveAttribute('aria-current', 'page');
-  const projects = navigation.getByRole('button', {
-    name: 'Projects',
-    exact: true,
-    includeHidden: true,
-  });
   await openSection(page, 'Projects', /^My projects$/i);
-  await expect(projects).toHaveAttribute('aria-current', 'page');
 });
 
 test('desktop navigation sidebar scrolls to every link and Exit demo at short heights', async ({

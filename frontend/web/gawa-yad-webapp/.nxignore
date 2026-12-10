@@ -1,2 +1,2 @@
 # Nx skips gitignored files; it needs the lockfile to resolve external dependencies
-!package-lock.json
+package-lock.json

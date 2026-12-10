@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import type { ContractorSection } from '../../domain/models/contractor';
 import styles from '../screens/contractor.module.scss';
 
@@ -15,17 +15,17 @@ type IconName =
 
 const NAV_GROUPS: {
   label: string;
-  items: { section: ContractorSection; icon: IconName }[];
+  items: { section: ContractorSection; icon: IconName; primary?: true }[];
 }[] = [
   {
     label: 'Work',
     items: [
-      { section: 'Overview', icon: 'dashboard' },
-      { section: 'Projects', icon: 'projects' },
-      { section: 'Opportunities', icon: 'opportunities' },
+      { section: 'Overview', icon: 'dashboard', primary: true },
+      { section: 'Projects', icon: 'projects', primary: true },
+      { section: 'Opportunities', icon: 'opportunities', primary: true },
       { section: 'Quotations', icon: 'quotes' },
       { section: 'Inspections', icon: 'inspections' },
-      { section: 'Payments', icon: 'payments' },
+      { section: 'Payments', icon: 'payments', primary: true },
       { section: 'Closure', icon: 'closure' },
     ],
   },
@@ -113,87 +113,73 @@ function WorkspaceIcon({ name }: { name: IconName }) {
   );
 }
 
+// On mobile the primary destinations live in the bottom bar, not the drawer.
 export function WorkspaceNavigation({
   section,
+  mobile,
   onNavigate,
 }: {
   section: ContractorSection;
+  mobile: boolean;
   onNavigate: (section: ContractorSection) => void;
 }) {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const menuButton = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    function closeOnEscape(event: KeyboardEvent) {
-      if (event.key !== 'Escape') return;
-      setMenuOpen(false);
-      menuButton.current?.focus();
-    }
-    document.addEventListener('keydown', closeOnEscape);
-    return () => document.removeEventListener('keydown', closeOnEscape);
-  }, [menuOpen]);
-
   return (
-    <div className={styles.navigationShell}>
-      <button
-        ref={menuButton}
-        className={styles.menuButton}
-        type="button"
-        aria-label="Menu"
-        aria-expanded={menuOpen}
-        aria-controls="contractor-workspace-navigation"
-        onClick={() => setMenuOpen((open) => !open)}
-      >
-        <svg
-          aria-hidden="true"
-          width="22"
-          height="22"
-          fill="none"
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeWidth="2"
-          viewBox="0 0 24 24"
-        >
-          <path
-            d={menuOpen ? 'M6 6l12 12M18 6 6 18' : 'M4 7h16M4 12h16M4 17h16'}
-          />
-        </svg>
-      </button>
-      {menuOpen && (
-        <div
-          className={styles.navBackdrop}
-          aria-hidden="true"
-          onClick={() => setMenuOpen(false)}
-        />
-      )}
-      <nav
-        id="contractor-workspace-navigation"
-        className={styles.navigation}
-        data-open={menuOpen}
-        aria-label="Contractor workspace"
-      >
-        {NAV_GROUPS.map((group) => (
+    <nav
+      id="contractor-workspace-navigation"
+      className={styles.navigation}
+      aria-label="Contractor workspace"
+    >
+      {NAV_GROUPS.map((group) => {
+        const items = mobile
+          ? group.items.filter((item) => !item.primary)
+          : group.items;
+        if (items.length === 0) return null;
+        return (
           <div className={styles.navGroup} key={group.label}>
             <span className={styles.navGroupLabel}>{group.label}</span>
-            {group.items.map(({ section: item, icon }) => (
+            {items.map(({ section: item, icon }) => (
               <button
                 key={item}
                 type="button"
+                title={item}
                 aria-current={section === item ? 'page' : undefined}
-                onClick={() => {
-                  onNavigate(item);
-                  setMenuOpen(false);
-                  menuButton.current?.focus();
-                }}
+                onClick={() => onNavigate(item)}
               >
                 <WorkspaceIcon name={icon} />
                 <span>{item}</span>
               </button>
             ))}
           </div>
+        );
+      })}
+    </nav>
+  );
+}
+
+export function BottomNavigation({
+  section,
+  inert,
+  onNavigate,
+}: {
+  section: ContractorSection;
+  inert: boolean;
+  onNavigate: (section: ContractorSection) => void;
+}) {
+  return (
+    <nav className={styles.bottomNav} aria-label="Primary" inert={inert}>
+      {NAV_GROUPS.flatMap((group) => group.items)
+        .filter((item) => item.primary)
+        .map(({ section: item, icon }) => (
+          <button
+            key={item}
+            type="button"
+            aria-current={section === item ? 'page' : undefined}
+            onClick={() => onNavigate(item)}
+          >
+            <WorkspaceIcon name={icon} />
+            <span>{item}</span>
+          </button>
         ))}
-      </nav>
-    </div>
+    </nav>
   );
 }
