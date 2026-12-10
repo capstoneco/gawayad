@@ -160,6 +160,13 @@ export function WorkspaceNavigation({
           />
         </svg>
       </button>
+      {menuOpen && (
+        <div
+          className={styles.navBackdrop}
+          aria-hidden="true"
+          onClick={() => setMenuOpen(false)}
+        />
+      )}
       <nav
         id="contractor-workspace-navigation"
         className={styles.navigation}
